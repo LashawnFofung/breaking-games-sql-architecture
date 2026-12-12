@@ -6,21 +6,25 @@ Keys, cleaning, and modeling rationale for the Breaking Games database. Each ent
 
 ## Decisions at a Glance
 
+Project numbers follow the externship's five projects: 1 Raw data · 2 Designing your first database · 3 Following the money · 4 Cart abandonment · 5 Holiday dashboard.
+
 | ID | Decision | Project | Status | Date |
 |---|---|---|---|---|
-| D-01 | Revenue measure | 3 | Proposed | 2026-11-10 |
-| D-02 | Meta `results`: blank vs zero, and mixed result types | 4 | Proposed | 2026-11-10 |
-| D-03 | Product key | 2 | Proposed | 2026-11-10 |
-| D-04 | Shipping rows in orders | 1, 3 | Proposed | 2026-11-10 |
-| D-05 | "Top seller" definition | 3 | Open | 2026-11-10 |
+| D-01 | Revenue measure | 1, 2 | Proposed | 2026-11-10 |
+| D-02 | Meta `results`: blank vs zero, and mixed result types | 3 | Proposed | 2026-11-10 |
+| D-03 | Product key | 2 | Decided | 2026-12-12 |
+| D-04 | Shipping rows in orders | 1, 4 | Proposed | 2026-11-10 |
+| D-05 | "Top seller" definition | 2 | Decided | 2026-12-12 |
 | D-06 | Time period for every claim | All | Proposed | 2026-11-10 |
-| D-07 | Attribution level | 2, 4 | Proposed | 2026-11-10 |
-| D-08 | Referrer-to-channel mapping | 2, 4 | Open | 2026-11-10 |
-| D-09 | Bot rule | 5 | Open | 2026-11-10 |
-| D-10 | Blank and lowercase categories | 1 | Proposed | 2026-11-10 |
-| D-11 | Third-party vendors in checkouts | 5 | Open | 2026-11-10 |
-| D-12 | Counting checkouts | 1, 5 | Decided | 2026-11-10 |
+| D-07 | Attribution level | 3 | Proposed | 2026-11-10 |
+| D-08 | Referrer-to-channel mapping | 3 | Decided | 2026-12-12 |
+| D-09 | Bot rule | 4 | Open | 2026-11-10 |
+| D-10 | Blank and lowercase categories | 1, 2 | Proposed | 2026-11-10 |
+| D-11 | Third-party vendors in checkouts | 4 | Open | 2026-11-10 |
+| D-12 | Counting checkouts | 1, 4 | Decided | 2026-11-10 |
 | D-13 | Publishing the original database | All | Decided | 2026-11-11 |
+| D-14 | Matching products to web pages (slugs) | 2, 3 | Decided | 2026-12-12 |
+| D-15 | Summary table design (`fact_product_performance`) | 2 | Decided | 2026-12-12 |
 
 ---
 
@@ -32,25 +36,30 @@ Keys, cleaning, and modeling rationale for the Breaking Games database. Each ent
 - **Trade-off:** A lower headline number, but tax isn't money the business keeps. Option (a) would overstate revenue by about $8,700.
 - **Reversible?** Yes, one column swap.
 - **Reopen if:** Breaking Games' own reporting uses gross or total sales.
+- **Check (Project 1):** ranking by `net_sales` gives the same top 10 in the same order as `total_sales`, so the choice doesn't change Mike's reorder list.
+- **Check (Project 2):** the course's leaderboard and reorder queries use `total_sales`. Ranking by `net_sales` gives the same top 25 in the same order, so the Holiday Game Plan's figures use `total_sales` to match the template.
 
 ### D-02 · Meta `results`: Blank vs Zero, and Mixed Result Types
 
-- **Context:** `results` counts different things per campaign: purchases, landing page views, or reach. 28 campaigns have no result recorded but spent $22,126. Treating blanks as zero moves the average from about 107K to about 36K.
+- **Context:** `results` counts different things per campaign: purchases, landing page views, or reach. 28 campaigns have no result recorded; 24 of them spent nothing, but 4 spent $22,126, so a blank doesn't always mean the campaign never ran. Treating blanks as zero moves the average from about 107K to about 36K.
 - **Options:** (a) treat blanks as zero (b) treat blanks as "not recorded," leave them out of averages, and only compare campaigns with the same `result_indicator`
 - **Pick:** (b)
 - **Trade-off:** Fewer campaigns in each comparison, but every comparison is like for like.
 - **Reversible?** Yes.
 - **Reopen if:** Meta documentation or the mentor confirms blank means zero.
+- **Check (Project 1):** confirmed in the cleaning lab. `AVG(results)` = 106,991 and `AVG(COALESCE(results, 0))` = 35,664, and both mix reach (1.4M from 3 campaigns) with 813 purchases, so neither is a usable metric.
+- **Applied (Project 3):** the course's "most efficient" query ranks every objective together, so its top five are traffic and reach campaigns ($0.18 per landing-page view up to $3.05 per 1,000 reached). The Holiday Game Plan labels each result by type, and the Keep pile is chosen from purchase campaigns only: Advantage Plus MoF Dynamic ($59.84, 658 purchases) and Warm Catalog ($61.52, 106 purchases).
 
 ### D-03 · Product Key
 
 - **Context:** Product titles differ across exports. Orders match `shopify_sales` on 50 of 51 titles; checkouts on only 91 of 176. Seventeen titles use the pipe-delimited format.
 - **Options:** (a) join on raw titles (b) a stable `product_id` in a product table, plus a mapping table that ties every title variant to it
-- **Pick:** (b)
-- **Trade-off:** More setup in Project 2, but every join stays consistent, and a new variant needs one mapping row instead of query edits.
-- **Reversible?** Yes, the mapping table can be rebuilt.
-- **Reopen if:** a reliable SKU turns up in every table.
-- **Check:** zero unmatched rows in the order-to-product join.
+- **Pick:** (b), built in two steps. Project 2 built `dim_product` (116 products, a synthetic `product_id`, `product_title`, `product_slug`, and a planned `category`) and linked `shopify_sales` through a `product_id` foreign key. The title-mapping table for orders and checkouts is deferred to Project 4, the first project that needs checkout products.
+- **Trade-off:** More setup, but every join on the sales side now uses an integer key instead of a fragile title, and product facts live in one place.
+- **Reversible?** Yes, both tables can be rebuilt from [`../sql/02_designing_your_first_database.sql`](../sql/02_designing_your_first_database.sql).
+- **Reopen if:** a reliable SKU turns up in every table. Only `shopify_checkouts` has one (`lineitem_sku`, 130 SKUs, 38 of which already group 2–4 name variants), which may help build the checkout title map.
+- **Check (Project 2):** 116 of 116 `shopify_sales` rows linked, 0 NULLs. Still open: order lines (50 of 51 titles match) and checkout lines (91 of 176 names match) once the title map exists.
+- **Lesson:** running the `INSERT` twice produced 232 rows. Build scripts now start with `DROP TABLE IF EXISTS` so they're safe to re-run (`CLAUDE.md`).
 
 ### D-04 · Shipping Rows in Orders
 
@@ -62,10 +71,13 @@ Keys, cleaning, and modeling rationale for the Breaking Games database. Each ent
 
 ### D-05 · "Top Seller" Definition
 
-- **Context:** Cheap add-ons rank high on units but low on revenue.
+- **Context:** Cheap add-ons rank high on units but low on revenue. Project 1 evidence: two free gift-wrap items (Holiday Insert 2025 Gift Tag, Holiday Bow 2025) rank 9th and 10th by units with $0 sales, and the Oracle Hex Tile is #2 by units but outside the revenue top 10.
 - **Options:** (a) units (b) net revenue (c) show both, rank on revenue
-- **Leaning:** (c). Print quantity is about units, but print priority is about money.
-- **Decide with:** Mike's actual question. Is it "what do we print the most of" or "what matters most to the business"?
+- **Pick:** (c). Rank on revenue, show units and revenue per unit beside it, and leave $0 items out of the ranking. Print quantity is about units, but print priority is about money.
+- **Trade-off:** Cheap, high-volume add-ons rank lower than their unit counts suggest, so the reorder write-up calls them out by name.
+- **Reversible?** Yes, one `ORDER BY` change.
+- **Reopen if:** the 30-day check in [`../PRD.md`](../PRD.md) fails (more than three of the top 10 underperform in November sell-through).
+- **Applied (Project 2):** the leaderboard ranks 113 selling products by revenue, and the reorder recommendation follows it: print heavy = ranks 1–10 (62.7% of revenue), print light = ranks 11–15, don't print = the three weakest games (Play2Read titles at 2–3 units each). The units view still matters: the Dwellings add-ons sell 296–396 units at $7–$20 each, more units than the base game, which is why the plan prints the Dwellings family together.
 
 ### D-06 · Time Period for Every Claim
 
@@ -78,15 +90,33 @@ Keys, cleaning, and modeling rationale for the Breaking Games database. Each ent
 
 - **Context:** No field links a customer or order to a campaign.
 - **Options:** (a) customer-level attribution (b) channel-level only
-- **Pick:** (b). The "ad click to purchase" path in Project 2 is built at the channel level: Meta spend → Meta-referred traffic → checkouts.
+- **Pick:** (b). The "ad click to purchase" path is built at the channel level: Meta spend → Meta-referred traffic → checkouts.
 - **Trade-off:** Less precise, but (a) would mean inventing links the data doesn't have.
 - **Reopen if:** order-level UTM or campaign data becomes available.
+- **Applied (Project 3):** Meta's $98,542.56 is divided by Paid Social (Meta) traffic: $0.39 per pageview and $178.20 per checkout session started. Both are reported as directional, not as cost per customer, because checkouts aren't completed sales and no visit links to a purchase. The Q4 plan asks for UTM tags on every new link so this can be reopened.
 
 ### D-08 · Referrer-to-Channel Mapping
 
-- **Context:** 469 referrer values. facebook, instagram, and internalfb are all Meta; google and googlesyndication mean different things; spam referrers such as trafficheap bring zero checkouts; 2,167 rows are blank.
-- **Draft channels:** Meta, Google Search, Google Ads, Direct, Email, Spam, Other
-- **Open:** whether a blank referrer means Direct (open question for the mentor).
+- **Context:** 470 distinct referrers, counting blank as `direct`. facebook, instagram, meta and internalfb are all Meta; google (organic) and googlesyndication (paid display) mean different things; spam referrers such as trafficheap bring zero checkouts; 2,167 rows have a blank (NULL) referrer, 39.8% of all pageviews. The top 50 referrers carry 99.7% of pageviews.
+- **Options:** (a) the Google Analytics default channel groups (b) the six channels in the Holiday Game Plan template (c) a custom taxonomy built around the Q4 budget decisions
+- **Pick:** (c), eight channels in `dim_referrer` (`referrer`, `channel`, `channel_type`):
+
+  | Channel | Type | Includes |
+  |---|---|---|
+  | Direct | Owned | blank referrer, labelled `direct` |
+  | Paid Social (Meta) | Paid | facebook, instagram, meta, internalfb |
+  | Organic Search | Organic | google, bing, duckduckgo, brave, yahoo!, yandex, ecosia, qwant, chatgpt, perplexity, baidu, naver, startpage, seznam, ask, aol |
+  | Community & Creators | Organic | boardgamegeek, youtube, reddit, gencon, boardgamearena, kickstarter, twitter, and other community and creator sites |
+  | Owned (Email + Game Sites) | Owned | gmail, klaviyo, office, outlook.com, any referrer containing `mail`, and Breaking Games' own game sites |
+  | Other Paid (Google Ad Network) | Paid | googlesyndication, syndicatedsearch |
+  | Excluded (Spam, Bots & Internal) | Other | admagic, trafficheap, shopifybooster, sheet2site-staging, robots, clickup, force |
+  | Other | Other | catch-all, including shopify, tenereteam and rapidand (which have real checkouts) and gift registries |
+
+- **Trade-off:** Eight rows instead of the template's six, but each split leads to a different budget decision: Paid Social lines up exactly with the Meta spend tables, Other Paid flags Google ad traffic with no cost data, and Excluded keeps spam out of conversion rates. Facebook can't be told apart from organic Facebook posts, so Paid Social slightly overstates paid traffic.
+- **Reversible?** Yes, the table rebuilds from [`../sql/03_following_the_money.sql`](../sql/03_following_the_money.sql).
+- **Reopen if:** the mentor says a blank referrer isn't Direct, Breaking Games confirms Google Ads spend (Other Paid would then get a cost), or "Other" grows past a few percent of pageviews.
+- **Check (Project 3):** 470 referrers, 0 unmapped. The first version left 415 referrers and 2,998 pageviews in Other; sorting it by pageviews surfaced missed search engines (baidu, naver), email (outlook.com, deref-gmx) and social sites (twitter, threads). After widening the rules, Other holds 399 referrers but only 2,695 pageviews (0.3%).
+- **Rules learned:** match google by its exact name, because `LIKE '%google%'` also catches googlesyndication; and judge "Other" by pageviews, not by how many referrers it holds.
 
 ### D-09 · Bot Rule
 
@@ -99,6 +129,7 @@ Keys, cleaning, and modeling rationale for the Breaking Games database. Each ent
 - **Context:** `product_type` has one lowercase `game` and seven blanks.
 - **Pick:** merge `game` into `Game`; label blanks "Uncategorized" rather than guess.
 - **Reopen if:** the mentor can supply the missing categories.
+- **Status (Project 2):** not applied yet. `dim_product.category` turned out to be a genre column (Strategy, Party, Family, Other) that the course fills later, separate from Shopify's `product_type`. Apply this fix whenever `product_type` is used, for example on the dashboard.
 
 ### D-11 · Third-Party Vendors in Checkouts
 
@@ -121,6 +152,28 @@ Keys, cleaning, and modeling rationale for the Breaking Games database. Each ent
 - **Reversible?** Yes. Remove the file and its history if asked.
 - **Reopen if:** Extern or Breaking Games asks for the data to be taken down, or the file's checksum ever changes.
 - **Check:** `shasum -a 256 data/breaking_games.db` matches the checksum in `data/README.md`.
+
+### D-14 · Matching Products to Web Pages (Slugs)
+
+- **Context:** `referrals` identifies products only by URL (`/products/<slug>`), and 247 product pages carry 73% of all pageviews. The course builds each slug from the title (lowercase, spaces to hyphens, colons and asterisks removed), but only 45 of 116 slugs matched a real page: the formula gives `we're-doomed!` for the page `were-doomed`, and `klask-(first-edition)` for `klask`. Left as is, section 2.3 would have flagged 68 products ($132,664) as "sales with no traffic", including 9 of the top 10.
+- **Options:** (a) keep the course formula (b) a cleaner formula only (c) a cleaner formula plus hand-mapped slugs for titles whose page uses a shorter name
+- **Pick:** (c). The cleaned formula keeps the name before " | ", drops punctuation and collapses hyphens (69 matches); 15 hand-mapped titles bring it to 83 of 116.
+- **Second choice:** match a product to its **exact** page (`landing_page = '/products/' || slug`), not to any URL containing the slug. The course's `LIKE '%slug%'` version credits 64 products with 66,112 more pageviews than their own page received, because it also matches collection pages and longer slugs: Real Life Holiday Bingo would pick up the 2-pack page's 9,360 views.
+- **Trade-off:** Hand-mapping takes judgment and has to be redone if pages change. The exact match misses a few collection-page URLs (90 pageviews for the Dwellings base game), which is small and correct to leave out.
+- **Reversible?** Yes, the slugs rebuild from Part B of [`../sql/02_designing_your_first_database.sql`](../sql/02_designing_your_first_database.sql).
+- **Reopen if:** any of the six unconfirmed pairs is confirmed. These products have sales but no page, and these pages have traffic but no product, and each may be the same product under a different name: the LEGENDARY Upgrade Kit and `…-legendary-edition-element` (13,007 pageviews), the DELUXE Upgrade Kit and `…-deluxe-edition-element`, the Minotaur and Shapeshifter Mercenary Mini Expansions and their `…-miniature` pages, Real Life Holiday Bingo and `real-life-holiday-bingo-2-pack`, Pairs: Wild West and `pairs`. Confirming the LEGENDARY pair alone would move $28,191 out of "sales with no traffic".
+- **Check:** 83 of 116 products match a page (Part B3).
+
+### D-15 · Summary Table Design (`fact_product_performance`)
+
+- **Context:** Every reorder question repeated the same three-table join (dim_product, shopify_sales, referrals). The course asks for a stored summary table with the columns that answer the questions already written down.
+- **Options:** (a) keep rewriting the join (b) a narrow table (sales only) (c) one row per product with sales, traffic, and traffic source
+- **Pick:** (c). Columns: `product_id`, `product_title`, `total_sales`, `net_items_sold`, `aov` (revenue per unit), `total_pageviews`, `facebook_pageviews`, `checkout_sessions`. Left out: pageviews per unit (computed from two columns already there) and `category` (still empty).
+- **Trade-off:** It's a snapshot, so it must be rebuilt if the source data changes. In return, every reorder question reads one row instead of a three-table join.
+- **Rule built in:** traffic rides along as context but never decides a reorder bucket, because a 0 can mean "page not matched" (the LEGENDARY Upgrade Kit reads 0 until its pair is confirmed).
+- **Reversible?** Yes, Part F of [`../sql/02_designing_your_first_database.sql`](../sql/02_designing_your_first_database.sql) rebuilds it.
+- **Reopen if:** a new question needs a column it doesn't hold, or `facebook_pageviews` should include Instagram (the Project 3 channel view counts both as Paid Social).
+- **Check:** 116 rows; Dwellings of Eldervale 2nd Edition: Standard shows 133,771 pageviews, 87,087 from Facebook, and 215 checkout sessions.
 
 ---
 

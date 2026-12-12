@@ -1,6 +1,6 @@
 # PRD — Breaking Games Q4 Decision Database
 
-**Owner:** Lashawn Fofung · **Version:** 0.2 · **Status:** Draft, Project 1 in progress · **Last rewritten:** 2026-11-14
+**Owner:** Lashawn Fofung · **Version:** 0.4 · **Status:** Draft, Projects 1–3 complete · **Last rewritten:** 2026-12-12
 
 > This is the one living proposal for the project. When something changes, I rewrite the affected section, add one line to [Version History](#version-history), and log the reasoning in [`docs/design-decisions.md`](docs/design-decisions.md). I don't append updates to the sections themselves.
 
@@ -35,19 +35,20 @@ Candidate questions are scored on **business impact** (does the answer change a 
 
 | Rank | Question | Impact | Data readiness | Why it ranks here |
 |---|---|---|---|---|
-| 1 | Which products drive most revenue? | High: sets print priority | High: `shopify_sales` totals reconcile on every row | Drives the print decision directly |
-| 2 | Which traffic sources produce checkouts, not just visits? | High: sets channel budget | Medium: volumes are solid, rates need weighting | Google and Facebook send similar traffic but very different checkout volume |
-| 3 | How much abandoned-cart value is real demand? | Medium: sizes the cart-recovery opportunity | Medium: needs a bot rule first | Tells marketing whether cart recovery is worth funding |
+| 1 | Which products drive most revenue? | High: sets print priority | High: `shopify_sales` totals reconcile on every row | ✅ Answered in Project 2: print heavy, print light and don't-print lists in the Holiday Game Plan (section 2.5) |
+| 2 | Which traffic sources produce checkouts, not just visits? | High: sets channel budget | Medium: volumes are solid, rates need weighting | ✅ Answered in Project 3: organic search converts at 0.50%, paid social at 0.22% (section 3.1) |
+| 3 | How much abandoned-cart value is real demand? | Medium: sizes the cart-recovery opportunity | Medium: needs a bot rule first | Project 4. Tells marketing whether cart recovery is worth funding |
 | — | Year-over-year holiday trend | High | Low: no dated sales history | Parked. See [`rejected.md`](rejected.md) |
 
-*First-pass scores after Project 1, to confirm with the mentor.*
+*Scored after Project 1; ranks 1 and 2 answered in Projects 2 and 3.*
 
 ## Success Metrics
 
 | Metric | Baseline | Target | How I'll check |
 |---|---|---|---|
+| Time to answer Mike's five Monday questions | About 2 hours a week (Jess, spreadsheets) | Under 1 minute | ✅ Met in Project 1: five queries in `sql/01_exploration.sql` |
 | Dashboard tiles that name the decision they inform and an action threshold | 0 | 100% | Review against [`docs/dashboard-decision-spec.md`](docs/dashboard-decision-spec.md) |
-| Order lines that join to a product | 50 of 51 titles match exactly today | 100% | Unmatched-row count after the product mapping (D-03) |
+| Products that join across tables | Sales: 0 of 116 linked. Web pages: 45 of 116 match with the course formula | Sales 100%; pages as high as the data allows | Sales: ✅ 116 of 116 linked by `product_id` (D-03). Pages: 83 of 116 (D-14); six pairs await confirmation. Orders and checkouts: title map in Project 4 |
 | Metrics with a formula and a stated period | Not yet built | 100% | No blank "Period" cell in [`docs/metric-definitions.md`](docs/metric-definitions.md) |
 | A stakeholder can make the decision from the dashboard alone | Untested | Mentor confirms at the final review | Final presentation feedback |
 
@@ -55,28 +56,41 @@ Candidate questions are scored on **business impact** (does the answer change a 
 
 ## Proposed Solution
 
-1. **A connected SQLite database:** cleaned source tables, a product table with a stable product ID and a title-mapping table, and a channel table that groups the 469 referrers into a handful of channels.
+1. **A connected SQLite database** in a star layout. Built so far:
+   - `dim_product`: one row per product with a stable `product_id` and a page slug (D-03, D-14), linked to `shopify_sales`
+   - `fact_product_performance`: one row per product with sales, traffic, Facebook traffic and checkout sessions (D-15)
+   - `dim_referrer`: 470 referrers grouped into eight channels (D-08)
+
+   Still to build: a title map for orders and checkouts (Project 4). The before-and-after diagrams are in [`docs/erd/`](docs/erd/README.md).
 2. **Documented queries,** one file per project in `sql/`, each opening with the question it answers and the period it covers. They run against the original database in [`data/`](data/README.md), which is published unchanged so every result can be reproduced (D-13).
 3. **An HTML dashboard** with few tiles, each tied to a decision and a threshold, plus a "What this doesn't show" note.
 4. **A one-page recommendation** for leadership: three findings, one recommendation, one risk.
 
 ## Key Assumptions
 
-| Assumption | Evidence (profiled 2026-11-10) | What would break it |
+| Assumption | Evidence | What would break it |
 |---|---|---|
 | `shopify_sales` is reliable for ranking | Totals reconcile on all 116 rows | Learning it covers an unusual period |
-| Revenue is concentrated in a few titles | The top 23 products (20% of the catalog) bring in 79.5% of total sales | A different revenue measure changing the ranking |
-| Google drives more checkouts than Facebook | About 210K pageviews each; 1,044 vs 408 checkout sessions | The referrals period being unrepresentative |
+| Revenue is concentrated in a few titles | The top 23 products (20% of the catalog) bring in 79.6% of net sales | A different revenue measure changing the ranking |
+| Google drives more checkouts than Facebook | Project 1: about 210K pageviews each; 1,044 vs 408 checkout sessions. Project 3, by channel: organic search converts at 0.50% (1,094 checkouts), paid social (Meta) at 0.22% (553) | The referrals period being unrepresentative |
+| Meta traffic is expensive per checkout | Project 3: $98,542.56 of spend ÷ Paid Social traffic = $0.39 per pageview, $178.20 per checkout session started | Organic Facebook posts making up a large share of "facebook" referrals |
+| Meta's cheapest purchases still cost more than an average order | Project 3: the best purchase campaign costs $59.84 per purchase; August 2026's average order was $44.11 | Repeat purchases or a higher holiday order value closing the gap |
+| Most Meta traffic goes to one product | Project 3: 95,934 of the 226,817 paid-social pageviews that land on a product page (42%) go to the Dwellings of Eldervale 2nd Edition: Standard page | — |
+| Products can be matched to their web pages | Project 2: 83 of 116 products match a page after cleaning and hand-mapping slugs | One of the six unconfirmed pairs turning out to be the same product (D-14) |
 | Meta purchase campaigns cost about $63 per purchase | $51,257 spend ÷ 813 Meta-reported purchases | Meta's purchase count not matching Shopify |
+| The revenue ranking doesn't depend on the revenue measure | Ranking by `net_sales` instead of `total_sales` gives the same top 10 in the same order | A product with unusually high tax or discounts near the cutoff |
+| A units ranking is not a reorder list | Two free gift-wrap items rank 9th and 10th by units with $0 sales; the Oracle Hex Tile is #2 by units but outside the revenue top 10 | — (this is why the print list uses revenue, D-05) |
 
 ## Open Questions
 
 1. What period does `shopify_sales` cover? This blocks any "this season" claim.
 2. What period does `referrals` cover?
 3. Are Blackbox and Secret Hitler products in scope?
-4. Should a blank `referrer` count as Direct?
+4. What does the `*` at the start of 22 Meta campaign names mean? Those campaigns hold every active campaign and $66,668 (68%) of spend.
+5. Are the six unconfirmed product and page pairs the same products (D-14)? The LEGENDARY Upgrade Kit alone is $28,191 of sales.
+6. Does Breaking Games spend on Google Ads? `googlesyndication` traffic exists but has no cost data.
 
-*Resolved:* whether the database can be published. Yes: it holds no real customer data (D-13).
+*Resolved:* whether the database can be published. Yes: it holds no real customer data (D-13). Whether a blank `referrer` counts as Direct: yes, labelled `direct` in `dim_referrer` (D-08), to revisit if the mentor disagrees.
 
 ## Risks
 
@@ -85,10 +99,14 @@ Candidate questions are scored on **business impact** (does the answer change a 
 | A ranking on an unknown period misleads the print decision | Medium | State the period on every tile; resolve open question 1 |
 | Meta `results` summed across result types inflates performance | High if unguarded | Rule in [`CLAUDE.md`](CLAUDE.md); always group by `result_indicator` |
 | Bot carts inflate abandoned-cart value | Medium | Apply the bot rule (D-09) before any cart metric |
+| A units-based "top seller" list puts free or cheap add-ons in front of Mike | High if unguarded | Rank by revenue; exclude $0 items from unit rankings (D-05) |
+| Blank Meta results are read as "never ran" | Medium | 4 blank campaigns spent $22,126; check spend before treating a blank as inactive (D-02) |
+| Cost per result is compared across objectives | High if unguarded | Course queries rank traffic and reach next to purchases; label every result by type and compare purchases only with purchases (D-02) |
+| A traffic figure of 0 is read as "nobody visited" | Medium | It can mean "page not matched"; traffic never decides a reorder bucket (D-15) |
 
 ## Recommendation
 
-*Written after Project 6: the recommendation in one sentence, the evidence behind it, the trade-off, and how to check it in 30 days.*
+*Written after Project 5: the recommendation in one sentence, the evidence behind it, the trade-off, and how to check it in 30 days.*
 
 ## Version History
 
@@ -96,5 +114,7 @@ Versions stay at 0.x while drafting and reach 1.0 with the final recommendation.
 
 | Version | Date | What changed | Why |
 |---|---|---|---|
+| 0.4 | 2026-12-12 | Realigned to the externship's five projects. Projects 2 and 3 complete: priorities 1 and 2 answered; product-join metric updated; built tables listed in Proposed Solution; four assumptions added and one updated; three open questions added; blank-referrer question resolved; two risks added | Holiday Game Plan sections 2.1–3.3 (D-03, D-05, D-08, D-14, D-15) |
+| 0.3 | 2026-11-14 | Project 1 complete: first success metric met; Key Assumptions restated on net sales with two new findings; two risks added | Evidence from the five instant answers and cleaning lab (D-01, D-02, D-05) |
 | 0.2 | 2026-11-14 | Original database added to `data/`; publishing question resolved | D-13 |
 | 0.1 | 2026-11-10 | First draft after Project 1 profiling | — |

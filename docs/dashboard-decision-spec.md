@@ -1,6 +1,6 @@
 # Dashboard Decision Spec
 
-Written **before** the dashboard is built. A tile earns its place only if it names the decision it informs and the threshold that triggers action. Thresholds marked TBD are agreed with the mentor before Project 6.
+Written **before** the dashboard is built. A tile earns its place only if it names the decision it informs and the threshold that triggers action. Thresholds marked TBD are agreed with the mentor before Project 5, the Holiday Dashboard.
 
 ## Tiles
 

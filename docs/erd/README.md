@@ -2,7 +2,7 @@
 
 ## Current State: Six Unlinked Tables
 
-As loaded, no table shares a key with another. The dotted lines are the links that can be built in Project 2, and how strong each one is.
+As loaded, no table shares a key with another. The dotted lines are the links that could be built, and how strong each one is.
 
 ```mermaid
 erDiagram
@@ -21,7 +21,7 @@ erDiagram
     }
     shopify_checkouts {
         text name
-        text customer_id
+        int customer_id
         text lineitem_name
         real total
         text created_at
@@ -51,6 +51,59 @@ erDiagram
     meta_ad_sets }o..o| meta_campaigns : "name pattern, weak"
 ```
 
-## Target Design
+## After Projects 2 and 3: a Star Layout
 
-*Added in Project 2: `dim_product` with a stable `product_id`, a title-mapping table, and `dim_channel`. See D-03 and D-08 in [`../design-decisions.md`](../design-decisions.md).*
+Three new tables connect the data. Solid lines are real keys; dotted lines are links made by matching a value (a page slug or a referrer name). The source tables are unchanged apart from the `product_id` column added to `shopify_sales`. Built by [`../../sql/02_designing_your_first_database.sql`](../../sql/02_designing_your_first_database.sql) and [`../../sql/03_following_the_money.sql`](../../sql/03_following_the_money.sql); decisions D-03, D-08, D-14 and D-15 in [`../design-decisions.md`](../design-decisions.md).
+
+```mermaid
+erDiagram
+    dim_product {
+        int product_id PK
+        text product_title
+        text product_slug
+        text category "planned genre"
+    }
+    shopify_sales {
+        text product_title
+        int product_id FK
+        int net_items_sold
+        real total_sales
+        real net_sales
+    }
+    fact_product_performance {
+        int product_id PK
+        text product_title
+        real total_sales
+        int net_items_sold
+        real aov
+        int total_pageviews
+        int facebook_pageviews
+        int checkout_sessions
+    }
+    referrals {
+        text referrer
+        text landing_page
+        int pageviews
+        int checkout_sessions
+    }
+    dim_referrer {
+        text referrer PK
+        text channel
+        text channel_type
+    }
+    meta_campaigns {
+        text campaign_name
+        text result_indicator
+        real results
+        real spend_usd
+    }
+    dim_product ||--o| shopify_sales : "product_id (116 of 116 linked)"
+    dim_product ||--|| fact_product_performance : "product_id"
+    dim_product |o..o{ referrals : "slug matches landing page (83 of 116)"
+    dim_referrer ||..o{ referrals : "referrer, blank as direct"
+    dim_referrer |o..o{ meta_campaigns : "spend joins the Paid Social (Meta) channel only"
+```
+
+**Still to build (Project 4):** a title map that links `shopify_orders` and `shopify_checkouts` lines to `dim_product` (D-03). `lineitem_sku` in checkouts already groups 38 name variants and may help.
+
+**Grain:** `dim_product` and `fact_product_performance` have one row per product; `dim_referrer` has one row per referrer; `referrals` has one row per referrer and landing page.

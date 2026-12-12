@@ -88,10 +88,48 @@ Meta Ads Manager export, one row per campaign.
 
 The same export one level down. Columns match `meta_campaigns`, with `ad_set_name` in place of `campaign_name`, plus a third status, `not_delivering` (55 rows). There is no campaign column, and 11 names repeat across 31 rows.
 
-## Planned Tables (Project 2)
+## Built Tables (Projects 2 and 3)
+
+These live only in a working copy; `data/breaking_games.db` stays unchanged (D-13). The scripts in `sql/` rebuild them.
+
+### `dim_product` (Project 2, D-03, D-14)
+
+One row per product: 116 rows.
+
+| Column | Meaning | Notes |
+|---|---|---|
+| `product_id` | Synthetic key, `INTEGER PRIMARY KEY AUTOINCREMENT` | 1–116 |
+| `product_title` | Title as it appears in `shopify_sales` | Unique |
+| `product_slug` | The product's page name in `/products/<slug>` | Cleaned formula plus 15 hand-mapped titles; 83 of 116 match a page |
+| `category` | Planned genre: Strategy, Party, Family, Other | Empty for now; separate from Shopify's `product_type` |
+
+`shopify_sales` also gains a `product_id` column pointing here (116 of 116 rows linked).
+
+### `fact_product_performance` (Project 2, D-15)
+
+One row per product: 116 rows, a snapshot built with `CREATE TABLE … AS SELECT`.
+
+| Column | Meaning |
+|---|---|
+| `product_id`, `product_title` | From `dim_product` |
+| `total_sales`, `net_items_sold` | From `shopify_sales`; 0 when missing |
+| `aov` | `total_sales ÷ net_items_sold`: revenue per unit, not per order |
+| `total_pageviews` | Pageviews of the product's own page (exact match) |
+| `facebook_pageviews` | The same, where `referrer = 'facebook'` |
+| `checkout_sessions` | Checkout sessions started from the product's own page |
+
+### `dim_referrer` (Project 3, D-08)
+
+One row per referrer: 470 rows, with blank referrers stored as `direct`.
+
+| Column | Meaning | Values |
+|---|---|---|
+| `referrer` | The referrer value from `referrals` | Primary key |
+| `channel` | The channel it belongs to | Direct, Paid Social (Meta), Organic Search, Community & Creators, Owned (Email + Game Sites), Other Paid (Google Ad Network), Excluded (Spam, Bots & Internal), Other |
+| `channel_type` | How the traffic is earned | Paid, Organic, Owned, Other |
+
+### Still Planned
 
 | Table | Purpose | Decision |
 |---|---|---|
-| `dim_product` | One row per product with a stable `product_id` | D-03 |
-| `product_title_map` | Every title variant mapped to its `product_id` | D-03 |
-| `dim_channel` | The 469 referrers grouped into a handful of channels | D-08 |
+| Title map for orders and checkouts | Every order and checkout title variant mapped to its `product_id` | D-03 (Project 4) |

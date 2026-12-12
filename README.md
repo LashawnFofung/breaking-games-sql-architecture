@@ -6,7 +6,7 @@ SQL and database architecture project for **[Breaking Games](https://breakinggam
 
 ## About Breaking Games
 
-Breaking Games is an indie tabletop game publisher in Netcong, New Jersey, and the publishing arm of Ad Magic, Inc. It sells everything from $10 party games like POOP and Sparkle*Kitty to $99+ strategy boxes like Dwellings of Eldervale. Ad Magic also manufactures and fulfills games for other publishers, including Cards Against Humanity.
+Breaking Games is an indie tabletop game publisher in Netcong, New Jersey, and the publishing arm of Ad Magic, Inc. It sells everything from $10 party games like POOP to $100 strategy boxes like Dwellings of Eldervale. Ad Magic also manufactures and fulfills games for other publishers, including Cards Against Humanity.
 
 ## The Problem
 
@@ -70,16 +70,28 @@ Column-by-column definitions are in [`docs/data-dictionary.md`](docs/data-dictio
 
 ## Project Roadmap
 
-| # | Project | Outcome | Key judgment call |
-|---|---|---|---|
-| 1 | Load and explore the raw data | Database verified; first queries against real revenue data | Which quirks to fix, which to flag, and which to ask the mentor about |
-| 2 | Design a database that connects the data | Tables, primary/foreign keys, and joins from ad click to purchase | How to key products and group traffic sources when no IDs are shared |
-| 3 | Find out what's actually selling | Product revenue ranking, summary tables, restock recommendation | Whether "top seller" means revenue or units |
-| 4 | See which marketing is working | Traffic sources cleaned into channels; ad and channel ROI | How far ROI can be claimed when sales and ad data cover different periods |
-| 5 | Investigate why carts get abandoned | Bot filtering and a true abandonment rate | Where to draw the bot line, and what period the rate covers |
-| 6 | Build a dashboard and make a recommendation | Shareable HTML dashboard and final recommendation | Which few tiles earn a place, each tied to a decision |
+The externship has five projects. Each one adds a section to the **Holiday Game Plan**, the running document presented to the Breaking Games team at the end, alongside the HTML dashboard and a short deck.
 
-> **A note on Projects 2, 4 and 5:** the data has no customer or order link to a campaign, and the sales, orders, and ad tables cover different periods. Ad-to-purchase joins, ROI, and the abandonment rate are built at the channel level, with the time assumption stated next to every figure. See [`rejected.md`](rejected.md) and decisions D-06 and D-07.
+| # | Project | Holiday Game Plan sections | Key judgment call | Status |
+|---|---|---|---|---|
+| 1 | Getting into Breaking Games' raw data | 1.1 Five instant answers | Which quirks to fix, which to flag, and which to ask the mentor about | ✅ Complete |
+| 2 | Designing your first database | 2.1 Schema · 2.2 dim_product design · 2.3 Connect the journey · 2.4 Top 25 leaderboard · 2.5 Reorder recommendation | How to key products when no IDs are shared, and whether "top seller" means revenue or units | ✅ Complete |
+| 3 | Following the money | 3.1 Channel breakdown · 3.2 Meta campaign ROI · 3.3 Q4 ad allocation | How to sort 470 referrers into channels, and how far ROI can be claimed without attribution | ✅ Complete |
+| 4 | Cart abandonment | 4.1 Where carts get abandoned · 4.2 Bot rules · 4.3 Naive vs adjusted abandonment rate | Where to draw the bot line, written before counting, and what period the rate covers | Up next |
+| 5 | Holiday dashboard | 5.1 Five KPIs · 5.2 Key findings · 5.3 Dashboard · 5.4 Speaker notes · 5.5 What I'd need next | Which few tiles earn a place, each tied to a decision | Not started |
+
+> **A note on Projects 3 and 4:** the data has no customer or order link to a campaign, and the sales, orders, and ad tables cover different periods. Spend-to-traffic figures, ROI, and the abandonment rate are built at the channel level, with the time assumption stated next to every figure. See [`rejected.md`](rejected.md) and decisions D-06 and D-07.
+
+## Findings So Far
+
+| Project | Finding | Evidence |
+|---|---|---|
+| 1 | The top 20% of products bring in 79.6% of net sales | [`sql/01_exploration.sql`](sql/01_exploration.sql) |
+| 2 | The course's slug formula matched only 45 of 116 products to their web pages; after cleaning and hand-mapping, 83 match | D-14; [`sql/02_designing_your_first_database.sql`](sql/02_designing_your_first_database.sql) Part B |
+| 2 | The top 10 products drive 62.7% of revenue, and six of them are Dwellings of Eldervale products, so the base game and its add-ons should be printed together | Part G; [`WALKTHROUGH.md`](WALKTHROUGH.md) |
+| 3 | Organic search converts traffic to checkouts at 0.50%, more than twice paid social's 0.22% | [`sql/03_following_the_money.sql`](sql/03_following_the_money.sql) Part B |
+| 3 | Meta spend works out to $0.39 per pageview and $178.20 per checkout session; four campaigns spent $22,126.16 with no result recorded | Parts B and C |
+| 3 | Even the cheapest purchase campaign ($59.84 per purchase) costs more than August's average order ($44.11) | Parts C and D |
 
 ## Product Judgment Artifacts
 
@@ -87,12 +99,12 @@ Alongside the database, each project produces a short written record of the deci
 
 | Artifact | What it answers | When it's written |
 |---|---|---|
-| [`PRD.md`](PRD.md) | What are we trying to achieve, for whom, and how will we know it worked? | Before Project 2; rewritten as things change |
+| [`PRD.md`](PRD.md) | What are we trying to achieve, for whom, and how will we know it worked? | Project 1; rewritten as things change |
 | [`docs/design-decisions.md`](docs/design-decisions.md) | What were the options, what did I pick, and what did it cost? | As each decision comes up |
 | [`rejected.md`](rejected.md) | What am I deliberately not solving, and why? | Running |
 | [`docs/data-quality-report.md`](docs/data-quality-report.md) | What shouldn't the business trust yet? | Project 1 |
 | [`docs/metric-definitions.md`](docs/metric-definitions.md) | How is each number calculated, over what period? | Before each query |
-| [`docs/dashboard-decision-spec.md`](docs/dashboard-decision-spec.md) | What decision does each dashboard tile inform? | Before Project 6 |
+| [`docs/dashboard-decision-spec.md`](docs/dashboard-decision-spec.md) | What decision does each dashboard tile inform? | Before Project 5 |
 | [`docs/submission-gate.md`](docs/submission-gate.md) | Is this project ready to submit? | End of each project |
 | [`docs/handover.md`](docs/handover.md) | Where does the work stand, and what's next? | End of each work session |
 | [`docs/retro.md`](docs/retro.md) | What did I learn, and what rule does it add? | End of each project |
@@ -111,7 +123,7 @@ Alongside the database, each project produces a short written record of the deci
 ```
 breaking-games-sql-architecture/
 ├── docs/
-│   ├── erd/                        # Entity-relationship diagrams
+│   ├── erd/                        # Entity-relationship diagrams: before and after
 │   ├── data-dictionary.md          # Table and column definitions
 │   ├── design-decisions.md         # Keys, cleaning, and modeling rationale (decision log)
 │   ├── data-quality-report.md      # What's wrong in each table and what not to trust yet
@@ -121,16 +133,15 @@ breaking-games-sql-architecture/
 │   ├── handover.md                 # Where the work stands and what's next
 │   └── retro.md                    # Lessons learned per project
 ├── sql/
-│   ├── 01_exploration.sql          # Project 1: first queries and row checks
-│   ├── 02_schema.sql               # Project 2: tables, keys, and views
-│   ├── 03_product_revenue.sql      # Project 3
-│   ├── 04_marketing.sql            # Project 4
-│   └── 05_abandoned_carts.sql      # Project 5
+│   ├── 01_exploration.sql                   # Project 1: first queries and row checks
+│   ├── 02_designing_your_first_database.sql # Project 2: dim_product, slugs, journey, leaderboard, summary table, reorder
+│   ├── 03_following_the_money.sql           # Project 3: dim_referrer, channel breakdown, campaign ROI, Q4 money math
+│   └── 04_cart_abandonment.sql              # Project 4 (planned)
 ├── data/
 │   ├── breaking_games.db           # Original database, unchanged (D-13)
 │   └── README.md                   # Checksum, contents, and privacy note
 ├── dashboard/
-│   └── dashboard.html              # Project 6
+│   └── dashboard.html              # Project 5 (planned)
 ├── beyond-the-externship/          # SQLite vs MongoDB architecture comparison
 ├── screenshots/
 ├── PRD.md                          # The living project proposal
@@ -158,16 +169,16 @@ breaking-games-sql-architecture/
    SELECT COUNT(*) FROM meta_campaigns;     -- 42
    SELECT COUNT(*) FROM meta_ad_sets;       -- 102
    ```
-5. Run the scripts in `sql/` in order.
+5. Run the scripts in `sql/` in order, on the working copy. Project 2's script adds `dim_product`, a `product_id` column on `shopify_sales` and `fact_product_performance`; Project 3's adds `dim_referrer`. In DB Browser, click **Write Changes** after each script, or the new tables are lost when you close it.
 
 ## Progress
 
-- [ ] Project 1: Load and explore the raw data
-- [ ] Project 2: Design a connected database
-- [ ] Project 3: Product revenue analysis
-- [ ] Project 4: Marketing attribution
-- [ ] Project 5: Abandoned cart analysis
-- [ ] Project 6: Dashboard and recommendation
+- [x] Project 1: Getting into Breaking Games' raw data
+- [x] Project 2: Designing your first database
+- [x] Project 3: Following the money
+- [ ] Project 4: Cart abandonment
+- [ ] Project 5: Holiday dashboard
+- [ ] Final presentation: Holiday Game Plan, dashboard and deck
 - [ ] Beyond the Externship: SQLite vs MongoDB architecture comparison
 
 ## Beyond the Externship

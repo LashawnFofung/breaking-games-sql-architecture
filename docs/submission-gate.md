@@ -20,20 +20,18 @@ The go/no-go check before submitting each project. Nothing is submitted until ev
 
 | Project | Extra check |
 |---|---|
-| 1 — Load and explore | Row counts match: 116, 277, 1,579, 4,450, 42, 102 |
-| 2 — Connected database | Zero unmatched order lines after the product mapping (D-03); every referrer belongs to a channel (D-08) |
-| 3 — What's selling | The "top seller" definition is decided (D-05); the ranking uses `net_sales` (D-01) |
-| 4 — Marketing | Meta results compared only within one result type (D-02); ROI shows its time assumption (D-06) |
-| 5 — Abandoned carts | The bot rule and how many carts and dollars it removed are logged (D-09) |
-| 6 — Dashboard | Every tile matches [`dashboard-decision-spec.md`](dashboard-decision-spec.md); the "What this doesn't show" note is on the page |
+| 1 — Raw data | Row counts match: 116, 277, 1,579, 4,450, 42, 102 |
+| 2 — First database | Every `shopify_sales` row links to `dim_product` (D-03); the slug match count is logged (D-14); the "top seller" definition is decided (D-05) |
+| 3 — Following the money | Every referrer belongs to a channel (D-08); Meta results compared only within one result type (D-02); spend compared at the channel level only (D-07) |
+| 4 — Cart abandonment | The bot rule is written before counting, and how many carts and dollars it removed is logged (D-09); the rate states its period (D-06) |
+| 5 — Holiday dashboard | Every tile matches [`dashboard-decision-spec.md`](dashboard-decision-spec.md); the "What this doesn't show" note is on the page |
 
 ## Log
 
 | Project | Date | Go / No-go | Notes |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | 2026-11-14 | Go | Row counts match; sanity checks Q3 = 116, Q4 = 98,542.56, Q5 = 1,197; queries in `sql/01_exploration.sql`; database checksum unchanged |
+| 2 | 2026-12-12 | Go | `dim_product` 116 rows, 116 of 116 sales rows linked, 83 of 116 products matched to a page; leaderboard 25 rows; `fact_product_performance` 116 rows; scripts re-run on a fresh copy and match; database checksum unchanged |
+| 3 | 2026-12-12 | Go | `dim_referrer` 470 referrers, 0 unmapped; channel totals = 823,393 pageviews; Paid Social $98,542.56 spend, 0.22% conversion; cut list $24,654.45; database checksum unchanged |
 | 4 | | | |
 | 5 | | | |
-| 6 | | | |

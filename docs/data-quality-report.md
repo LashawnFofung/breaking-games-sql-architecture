@@ -17,15 +17,15 @@ What's wrong in each table, what I did about it, and what Breaking Games should 
 
 ### `shopify_sales`
 
-- **Fixed:** lowercase `game` merged into `Game` (D-10).
-- **Labelled, not guessed:** 7 blank categories become "Uncategorized."
+- **To fix:** merge lowercase `game` into `Game` (D-10, proposed; previewed in Project 1, to be applied wherever `product_type` is used, such as the Project 5 dashboard).
+- **To label, not guess:** 7 blank categories become "Uncategorized" (D-10).
 - **Flagged:** 3 products with $0 sales, including two holiday gift-wrap items.
 - **Verified:** `net_sales` and `total_sales` reconcile on all 116 rows.
 
 ### `shopify_orders`
 
 - **Handled:** 92 shipping rows left out of product metrics, kept in order totals (D-04).
-- **Flagged:** "Pairs: Wild West - Blue" doesn't match any `shopify_sales` title; to be mapped in Project 2.
+- **Flagged:** "Pairs: Wild West - Blue" doesn't match any `shopify_sales` title; to be mapped with the order and checkout title map in Project 4 (D-03).
 - **Limit:** no customer column, so orders can't be tied to a customer or a checkout.
 
 ### `shopify_checkouts`
@@ -41,7 +41,7 @@ What's wrong in each table, what I did about it, and what Breaking Games should 
 ### `referrals`
 
 - **Handled:** rates weighted by pageviews.
-- **To group:** 469 referrers into channels, with spam referrers separated (D-08).
+- **Grouped (Project 3):** the 469 named referrers plus blank (as `direct`) sorted into eight channels in `dim_referrer`, with spam, bots and internal tools separated (D-08).
 - **Flagged:** facebook, instagram, and internalfb are all Meta; google and googlesyndication are different things.
 - **Not usable:** all six previous-year columns are empty.
 
@@ -49,7 +49,7 @@ What's wrong in each table, what I did about it, and what Breaking Games should 
 
 - **Handled:** `results` only compared within the same `result_indicator`; blanks treated as not recorded (D-02).
 - **Verified:** spend ($98,543) and impressions match exactly between the two tables.
-- **Flagged:** 28 campaigns with no recorded result spent $22,126.
+- **Flagged:** 28 campaigns have no recorded result; 24 spent nothing, but 4 spent $22,126.
 - **Not usable:** `shop_clicks` is always empty.
 
 ## Questions for the Mentor

@@ -1,58 +1,70 @@
 # Walkthrough
 
-Project by project: what I had, what I asked first, what I decided, and what changed my mind. Each section is filled in as the project finishes.
+Project by project: what I had, what I asked first, what I decided, and what changed my mind. Each section is filled in as the project finishes. Project numbers follow the externship's five projects; each one adds a section to the Holiday Game Plan.
 
-## Project 1 — Load and Explore the Raw Data
+## Project 1 — Getting Into Breaking Games' Raw Data
 
-**Status:** In progress
+**Status:** Complete (submitted 2026-11-14)
 
 **Had:** six exports loaded into `breaking_games.db`.
 
 **Asked first:** "What decision will this data drive?" The answer framed everything after it: print quantities and Q4 marketing spend before Black Friday.
 
-**Did:** profiled every table and column with Claude; wrote [`docs/data-dictionary.md`](docs/data-dictionary.md) and [`docs/data-quality-report.md`](docs/data-quality-report.md); verified row counts with [`sql/01_exploration.sql`](sql/01_exploration.sql).
+**Did:** profiled every table and column with Claude; wrote [`docs/data-dictionary.md`](docs/data-dictionary.md) and [`docs/data-quality-report.md`](docs/data-quality-report.md); built Mike's top-10 reorder list; found and previewed the `game`/`Game` fix; tested blank vs zero in Meta results; answered Mike's five Monday questions. All queries are in [`sql/01_exploration.sql`](sql/01_exploration.sql).
 
-**Decided:** D-01, D-02, D-04, D-06, D-07, D-10 and D-12 (see [`docs/design-decisions.md`](docs/design-decisions.md)).
+**Decided:** D-12 (counting checkouts) and D-13 (publishing the database). **Proposed, awaiting the mentor:** D-01, D-02, D-04, D-06, D-07 and D-10 (see [`docs/design-decisions.md`](docs/design-decisions.md)).
 
 **What surprised me:** no two tables share an ID, and only August 2026 overlaps across orders, checkouts, and Meta. That shaped how ROI and the abandonment rate can be reported before I wrote a single analysis query ([`rejected.md`](rejected.md)).
 
-**Early signals:** the top 20% of products bring in 79.5% of total sales. Google and Facebook send similar traffic (about 210K pageviews each), but Google drives about 2.5 times as many checkout sessions.
+**Early signals:** the top 20% of products bring in 79.6% of net sales. Google and Facebook send similar traffic (about 210K pageviews each), but Google drives about 2.5 times as many checkout sessions. Two free gift-wrap items made the top 10 by units, which is why the reorder list ranks by revenue.
 
-## Project 2 — Design a Database That Connects the Data
+**Five instant answers:** 116 products; $98,542.56 in Meta spend (only 16 of 42 campaigns spent anything); 1,197 checkout sessions, not 1,579 rows. Mike's Monday questions now take seconds instead of about two hours.
 
-**Asked first:** How do six unlinked tables become one model without inventing links?
+## Project 2 — Designing Your First Database
 
-**Decided:** D-03 (product key), D-08 (channel mapping)
+**Status:** Complete (2026-12-12) · Holiday Game Plan sections 2.1–2.5
 
-**What changed my mind:**
+**Had:** six unlinked tables and Mike's question: which games to reprint for the holidays, and how many.
 
-**Check:** unmatched order lines after the product mapping =
+**Asked first:** How do six unlinked tables become one model without inventing links? Then: does "top seller" mean revenue or units? (D-05)
 
-## Project 3 — Find Out What's Actually Selling
+**Did:** built `dim_product` (116 products, a synthetic `product_id`) and linked `shopify_sales` to it with a foreign key; connected sales to web traffic through page slugs; ran the three "connect the journey" queries; ranked the top 25 products; stored a `fact_product_performance` summary table; wrote the reorder recommendation. All of it is in [`sql/02_designing_your_first_database.sql`](sql/02_designing_your_first_database.sql).
 
-**Asked first:** Is Mike asking "what do we print the most of" or "what matters most"? (D-05)
+**Decided:** D-03 (product key), D-05 ("top seller" means revenue, units shown beside it), D-14 (slug matching) and D-15 (summary table design). See [`docs/design-decisions.md`](docs/design-decisions.md).
 
-**Decided:**
+**What changed my mind:** the course's slug formula matched only 45 of 116 products to their web pages, so 9 of the top 10 sellers looked like products nobody visited. I cleaned the formula and hand-mapped 15 titles until 83 matched. Six more pairs look like the same product under a different name; I logged them as research instead of guessing (D-14).
 
-**Finding:**
+**Finding:** the top 10 products drive 62.7% of revenue ($100,050.99 of $159,612.11), and six of them are Dwellings of Eldervale products. Mike should print the base game and its add-ons together, print ranks 11–15 lightly, and skip the three weakest Play2Read titles.
 
-## Project 4 — See Which Marketing Is Working
+**Check:** 116 of 116 sales rows linked; 83 of 116 products matched to a page; the leaderboard is identical whether it ranks on `total_sales` or `net_sales`.
 
-**Asked first:** How far can ROI be claimed when sales and ad data cover different periods?
+## Project 3 — Following the Money
 
-**Decided:**
+**Status:** Complete (2026-12-12) · Holiday Game Plan sections 3.1–3.3
 
-**Finding:**
+**Had:** 470 referrer values, Meta spend for 42 campaigns, and no link between an ad and a purchase.
 
-## Project 5 — Investigate Why Carts Get Abandoned
+**Asked first:** Which channel groupings would change a Q4 budget decision? And how far can ROI be claimed when no visit links to a sale? (D-07)
 
-**Asked first:** Where is the line between a bulk buyer and a bot?
+**Did:** built `dim_referrer`, a channel taxonomy that sorts every referrer into eight channels; compared traffic, checkout conversion and Meta cost by channel; traced where Facebook traffic lands; ranked Meta campaigns with the course's efficiency and cut queries; wrote the Q4 ad allocation plan. All of it is in [`sql/03_following_the_money.sql`](sql/03_following_the_money.sql).
+
+**Decided:** D-08 (eight-channel taxonomy, blank referrer = Direct). Applied D-02 (compare results only within one result type) and D-07 (channel-level attribution).
+
+**What changed my mind:** the course's "most efficient campaign" query put traffic and reach campaigns on top, at $0.18 per landing-page view. Those aren't purchases, so I labelled each result by type and chose the Keep pile from purchase campaigns only. Even the best one costs $59.84 per purchase, more than August's $44.11 average order.
+
+**Finding:** organic search converts traffic to checkouts at 0.50%, more than twice paid social's 0.22%, and Meta spend works out to $178.20 per checkout session started. Five campaigns that recorded no results or cost over $100 per purchase spent $24,654.45; the Q4 plan moves that money to restarting the Warm Catalog campaign ($12,000), a BoardGameGeek test ($6,000) and a Google Search test with UTM tags ($6,654.45), with no new budget.
+
+**Check:** 470 referrers, 0 unmapped; the catch-all "Other" channel holds 0.3% of pageviews; channel totals add up to all 823,393 pageviews.
+
+## Project 4 — Cart Abandonment
+
+**Asked first:** Where is the line between a bulk buyer and a bot? The rule gets written before anything is counted.
 
 **Decided:** D-09 (bot rule): threshold = , carts removed = , dollars removed =
 
-**Finding:**
+**Finding:** naive abandonment rate = , adjusted rate = , period = August 2026
 
-## Project 6 — Build a Dashboard and Make a Recommendation
+## Project 5 — Holiday Dashboard
 
 **Asked first:** Which few decisions does leadership need to make this week?
 
