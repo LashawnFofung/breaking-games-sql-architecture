@@ -104,6 +104,8 @@ erDiagram
     dim_referrer |o..o{ meta_campaigns : "spend joins the Paid Social (Meta) channel only"
 ```
 
-**Still to build (Project 4):** a title map that links `shopify_orders` and `shopify_checkouts` lines to `dim_product` (D-03). `lineitem_sku` in checkouts already groups 38 name variants and may help.
+**Added in Project 4:** `clean_checkouts`, a view over `shopify_checkouts` that removes bot carts (D-09). It has the same columns and no keys of its own; the abandonment rate compares it with `shopify_orders` for August 2026 only. Built by [`../../sql/04_cart_abandonment.sql`](../../sql/04_cart_abandonment.sql).
+
+**Still to build:** a title map that links `shopify_orders` and `shopify_checkouts` lines to `dim_product` (D-03), deferred because Project 4 didn't need it. `lineitem_sku` in checkouts already groups 38 name variants and may help.
 
 **Grain:** `dim_product` and `fact_product_performance` have one row per product; `dim_referrer` has one row per referrer; `referrals` has one row per referrer and landing page.

@@ -18,7 +18,7 @@ Project numbers follow the externship's five projects: 1 Raw data · 2 Designing
 | D-06 | Time period for every claim | All | Proposed | 2026-11-10 |
 | D-07 | Attribution level | 3 | Proposed | 2026-11-10 |
 | D-08 | Referrer-to-channel mapping | 3 | Decided | 2026-12-12 |
-| D-09 | Bot rule | 4 | Open | 2026-11-10 |
+| D-09 | Bot rule and `clean_checkouts` | 4 | Decided | 2026-12-22 |
 | D-10 | Blank and lowercase categories | 1, 2 | Proposed | 2026-11-10 |
 | D-11 | Third-party vendors in checkouts | 4 | Open | 2026-11-10 |
 | D-12 | Counting checkouts | 1, 4 | Decided | 2026-11-10 |
@@ -120,9 +120,18 @@ Project numbers follow the externship's five projects: 1 Raw data · 2 Designing
 
 ### D-09 · Bot Rule
 
-- **Context:** The course notes that some "customers" add the same item repeatedly in odd quantities.
-- **To decide:** the threshold, and how many carts and dollars it removes. Record both numbers here.
-- **Trade-off to weigh:** too strict removes real bulk buyers; too loose leaves noise in cart value.
+- **Context:** Mike's raw abandonment rate is 92.3%: 1,197 unfinished carts since October 2016 against 92 orders from August 2026. Some carts behave like scripts: up to 12 copies of one game in a line, and repeated carts from one email.
+- **Written before counting (Step 1 hypotheses):** flag a cart with 10 or more of one item or a repeated SKU; flag an email that starts 3 or more carts within 10 minutes.
+- **Options:** (a) my Step 1 rules (b) the course's rules: more than 5 of one item in any line, or more than 5 carts from one email (c) a score across several signals
+- **Pick:** (b), built as the `clean_checkouts` view. A flagged cart is removed whole, and the view is used by every later query, so the filter can't be forgotten.
+- **Removes:** 35 of 1,197 carts and $4,241.15 of $94,319.68 cart value. Rule 1 takes 29 carts (12, 10, 9 and 8 copies, plus 25 carts at exactly 6); Rule 2 takes 6 carts from one email, all opened within 63 seconds on 2026-08-15 at 5:27 AM, each holding one Mesa Hex Tile.
+- **Why not (a):** the 10-or-more threshold caught only 2 carts and missed the 25 carts stuck at 6, a pattern that looks like a script with a limit. The burst rule caught exactly Rule 2's 6 carts, so it confirms (b) rather than adding to it. A repeated SKU in one cart matched 0 carts.
+- **Rejected:** missing email, zero subtotal and more than one billing country per email each match 0 carts. A blank subtotal would also remove the extra lines of real multi-product carts.
+- **Trade-off:** Rule 1 may remove a café or store buying stock; Rule 2 could remove a very indecisive shopper, though not one opening six carts in a minute.
+- **Effect on the rate:** August 2026 has 39 carts; 6 are flagged (all by Rule 2), leaving 33. The adjusted rate is 33 ÷ (33 + 92) = 26.4%. Matching the window alone gives 29.8%.
+- **Reversible?** Yes: `DROP VIEW` and recreate it from [`../sql/04_cart_abandonment.sql`](../sql/04_cart_abandonment.sql) Part C.
+- **Reopen if:** the mentor knows of a reseller or store behind the 6-copy carts, or new data shows a bot pattern these rules miss.
+- **Check:** the adjusted rate stays 26.4% with Rule 1 at > 6 (10 carts removed) and with the Step 1 rules (8 carts removed), so the conclusion doesn't depend on the cut-off.
 
 ### D-10 · Blank and Lowercase Categories
 
@@ -136,6 +145,7 @@ Project numbers follow the externship's five projects: 1 Raw data · 2 Designing
 - **Context:** Checkouts include Blackbox (96 rows) and Secret Hitler (18 rows), plus "Breaking Games LLC" as a variant of "Breaking Games."
 - **Options:** (a) include all vendors (b) Breaking Games titles only
 - **Open:** pending the mentor's answer on scope.
+- **Effect so far (Project 4):** none on the abandonment rate: all 33 clean August 2026 carts are Breaking Games products. It matters for the 4.1 product list, where Secret Hitler tops the abandoned products (78 carts, all from 2021–2023) and is labelled as possibly out of scope.
 
 ### D-12 · Counting Checkouts
 

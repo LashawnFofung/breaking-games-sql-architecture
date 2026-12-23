@@ -38,10 +38,12 @@ What each project taught me, and the rule it adds. A lesson only counts once it 
 
 ## Project 4 — Cart Abandonment
 
-- **What went well:**
-- **What went wrong:**
-- **Rule it adds:**
-- **Do differently next time:**
+- **What went well:** The moment the scary number fell apart. Mike's 92.3% dropped to 26.4% once both sides covered August 2026 and the bots were out, and nobody's shopping behavior changed, only the way it was counted. The bot I found also explained the 3–6 AM bump I had flagged in my first look: one email opened six identical carts in 63 seconds at 5:27 AM.
+- **What went wrong:** My own Step 1 quantity threshold (10 or more) was too strict. It would have caught 2 carts and missed the 25 carts stuck at exactly 6 copies. I had set it from the maximum quantity without looking at how quantities were spread.
+- **Rule it adds:** Divide abandoned carts by abandoned plus completed, for the same month on both sides; a blank subtotal means "another line of a bigger cart", not an empty cart; remove a flagged cart whole, never line by line (all added to `CLAUDE.md` 2026-12-22).
+- **Do differently next time:** Look at how a signal is spread (the quantity values) before fixing its threshold, without looking at the outcome it will change.
+
+**Skill I leveled up on:** testing whether a number can be trusted before using it. I wrote my bot rules before counting, built a `clean_checkouts` view so the filter applies to every query automatically, and checked that the result held up when the rules changed. My rules and the course's both landed on 26.4%, so the finding wasn't something I had tuned the rules to produce.
 
 ## Project 5 — Holiday Dashboard
 

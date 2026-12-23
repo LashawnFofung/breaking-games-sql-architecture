@@ -58,11 +58,21 @@ Project by project: what I had, what I asked first, what I decided, and what cha
 
 ## Project 4 — Cart Abandonment
 
-**Asked first:** Where is the line between a bulk buyer and a bot? The rule gets written before anything is counted.
+**Status:** Complete (2026-12-22) · Holiday Game Plan sections 4.1–4.3
 
-**Decided:** D-09 (bot rule): threshold = , carts removed = , dollars removed =
+**Had:** Mike's alarm that over 90% of people who start checkout never buy, two days before he shows Shari.
 
-**Finding:** naive abandonment rate = , adjusted rate = , period = August 2026
+**Asked first:** Is the number measuring what he thinks it is? The checkout file holds only unfinished carts from October 2016 onward; completed orders cover August 2026 only. Then: where is the line between a bulk buyer and a bot? I wrote my hypotheses and rules before counting anything.
+
+**Did:** profiled where carts are abandoned (products, hour, weekday, cart size, discounts, geography); wrote the bot rules; built `clean_checkouts`, a view that removes bot carts from every later query; sorted shoppers into Real, Repeat real and Risky; recalculated the rate for the one month both files share. All of it is in [`sql/04_cart_abandonment.sql`](sql/04_cart_abandonment.sql).
+
+**Decided:** D-09 (bot rule): more than 5 of one item in any line, or more than 5 carts from one email. It removes 35 of 1,197 carts ($4,241.15). See [`docs/design-decisions.md`](docs/design-decisions.md).
+
+**What changed my mind:** my own Step 1 quantity threshold (10 or more) caught only 2 carts and would have missed 25 carts stuck at exactly 6 copies, which looks like a script with a limit. My Step 1 burst rule (3 carts in 10 minutes) caught exactly the same 6 carts as the course's rule, which confirmed it.
+
+**Finding:** naive abandonment rate = 92.3% (all carts since 2016 against one month of orders); adjusted rate = 26.4%, period = August 2026, 33 clean carts against 92 orders. Matching the window does most of the work (92.3% → 29.8%); removing the 6 August bot carts takes it to 26.4%. Only 19 shoppers ever came back for a second cart, so a win-back campaign has a small pool.
+
+**Check:** the adjusted rate stays 26.4% when Rule 1 moves from > 5 to > 6, and when my Step 1 rules replace the course's.
 
 ## Project 5 — Holiday Dashboard
 

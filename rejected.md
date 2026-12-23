@@ -19,7 +19,7 @@ These are in the roadmap, so they get built, but never as a bare number.
 | Metric | The limitation | How it's reported |
 |---|---|---|
 | Ad and channel ROI (Project 3) | `shopify_sales` has no dates, and Meta reports one total for Jan 2025 – Sep 2026, so the two don't cover a known common period | Channel-level, with the time assumption printed beside the figure (D-06, D-07) |
-| Abandonment rate (Project 4) | Abandoned checkouts span 2016–2026; completed orders cover August 2026 only | For a matched period, or labelled an estimate with its period stated |
+| Abandonment rate (Project 4) | Abandoned checkouts span 2016–2026; completed orders cover August 2026 only | Done for August 2026 on both sides, after the bot rule: 26.4%. The 92.3% all-years figure is shown only as the naive comparison (D-09) |
 | Ad-click-to-purchase joins (Project 3) | Nothing links an ad to an order | Built as a channel path: Meta spend → Meta-referred traffic → checkouts (D-07) |
 
 ## Never

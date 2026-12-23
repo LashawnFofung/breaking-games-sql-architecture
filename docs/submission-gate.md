@@ -33,5 +33,5 @@ The go/no-go check before submitting each project. Nothing is submitted until ev
 | 1 | 2026-11-14 | Go | Row counts match; sanity checks Q3 = 116, Q4 = 98,542.56, Q5 = 1,197; queries in `sql/01_exploration.sql`; database checksum unchanged |
 | 2 | 2026-12-12 | Go | `dim_product` 116 rows, 116 of 116 sales rows linked, 83 of 116 products matched to a page; leaderboard 25 rows; `fact_product_performance` 116 rows; scripts re-run on a fresh copy and match; database checksum unchanged |
 | 3 | 2026-12-12 | Go | `dim_referrer` 470 referrers, 0 unmapped; channel totals = 823,393 pageviews; Paid Social $98,542.56 spend, 0.22% conversion; cut list $24,654.45; database checksum unchanged |
-| 4 | | | |
+| 4 | 2026-12-22 | Go | Bot rules written in section 4.2 before counting; `clean_checkouts` 1,162 of 1,197 carts (35 removed, $4,241.15); naive 92.3%, adjusted 26.4% for August 2026; sensitivity at > 6 still 26.4%; all four scripts re-run on a fresh copy; database checksum unchanged |
 | 5 | | | |

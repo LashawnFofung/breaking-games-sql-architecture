@@ -128,8 +128,17 @@ One row per referrer: 470 rows, with blank referrers stored as `direct`.
 | `channel` | The channel it belongs to | Direct, Paid Social (Meta), Organic Search, Community & Creators, Owned (Email + Game Sites), Other Paid (Google Ad Network), Excluded (Spam, Bots & Internal), Other |
 | `channel_type` | How the traffic is earned | Paid, Organic, Owned, Other |
 
+### `clean_checkouts` (Project 4, D-09) — a view
+
+`shopify_checkouts` with bot carts removed: 1,162 of 1,197 carts. A view stores no data; it re-runs its filter each time, so changing the rule updates every query that reads it. Same columns as `shopify_checkouts`.
+
+| Rule | Removes |
+|---|---|
+| Any line with `lineitem_quantity > 5` (the whole cart goes) | 29 carts |
+| Every cart from an email that started more than 5 carts | 6 carts (one email) |
+
 ### Still Planned
 
 | Table | Purpose | Decision |
 |---|---|---|
-| Title map for orders and checkouts | Every order and checkout title variant mapped to its `product_id` | D-03 (Project 4) |
+| Title map for orders and checkouts | Every order and checkout title variant mapped to its `product_id` | D-03 (deferred; Project 4's rate didn't need it, and the 4.1 product gap uses exact names with a caveat) |

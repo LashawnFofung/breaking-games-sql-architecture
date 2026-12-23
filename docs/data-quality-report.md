@@ -25,7 +25,7 @@ What's wrong in each table, what I did about it, and what Breaking Games should 
 ### `shopify_orders`
 
 - **Handled:** 92 shipping rows left out of product metrics, kept in order totals (D-04).
-- **Flagged:** "Pairs: Wild West - Blue" doesn't match any `shopify_sales` title; to be mapped with the order and checkout title map in Project 4 (D-03).
+- **Flagged:** "Pairs: Wild West - Blue" doesn't match any `shopify_sales` title; to be mapped with the order and checkout title map, deferred until it's needed (D-03).
 - **Limit:** no customer column, so orders can't be tied to a customer or a checkout.
 
 ### `shopify_checkouts`

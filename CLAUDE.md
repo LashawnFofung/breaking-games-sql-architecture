@@ -17,6 +17,10 @@ Claude drafts and cross-checks the SQL in this repo; I make the decisions. Read 
 |---|---|---|
 | `shopify_checkouts` | Count checkouts with `COUNT(DISTINCT name)`, never `COUNT(*)` | 1,579 rows = 1,197 checkouts (D-12) |
 | `shopify_checkouts` | Take money fields only from the row that carries them | Only the first line of a multi-line checkout has totals |
+| `shopify_checkouts` | Read abandonment from `clean_checkouts`, never the raw table | The view removes 35 bot carts (D-09) |
+| `shopify_checkouts` | Never treat a blank `subtotal` as an empty cart | It marks the second or later line of a multi-product cart |
+| `shopify_checkouts` + `shopify_orders` | Abandonment rate = abandoned ÷ (abandoned + completed), August 2026 on both sides | The checkout file holds only unfinished carts, and orders cover one month (D-06, D-09) |
+| Any bot or quality rule | Write it down before counting; remove a flagged cart whole, never line by line | A rule chosen after seeing results can be tuned to any answer (D-09) |
 | `shopify_orders` | Exclude `sale_id LIKE '%-S'` from product metrics; keep it for order totals | Shipping rows have a blank product title (D-04) |
 | `shopify_sales` | Use `net_sales` for revenue claims. Course queries use `total_sales`; when matching them, name the column beside the figure | `total_sales` includes tax; the top 25 is identical either way (D-01) |
 | `shopify_sales` | Never claim a period for its figures | No date column (D-06) |
