@@ -112,6 +112,8 @@ For Q4, print the Dwellings of Eldervale family together and move the $24,654.45
 | Deliverable | Where |
 |---|---|
 | Holiday dashboard | [`dashboard/dashboard.html`](dashboard/dashboard.html): download it and open it in a browser (the charts load from a CDN, so it needs an internet connection) |
+| Case study with strategy roadmap | [`CASE_STUDY.md`](CASE_STUDY.md) |
+| SQLite vs MongoDB white paper | [`beyond-the-externship/WHITE_PAPER.md`](beyond-the-externship/WHITE_PAPER.md) |
 | Final presentation (6 slides, with speaker notes) | [`presentation/Lashawn-Fofung-BG-SQL-Final-Presentation.pptx`](presentation/Lashawn-Fofung-BG-SQL-Final-Presentation.pptx) |
 | Dashboard screenshot | [`screenshots/dashboard-charts.png`](screenshots/dashboard-charts.png) |
 | The Holiday Game Plan | Submitted to the externship; not published here |
@@ -125,6 +127,7 @@ Alongside the database, each project produces a short written record of the deci
 | Artifact | What it answers | When it's written |
 |---|---|---|
 | [`PRD.md`](PRD.md) | What are we trying to achieve, for whom, and how will we know it worked? | Project 1; rewritten as things change |
+| [`CASE_STUDY.md`](CASE_STUDY.md) | What did the analysis change, how was it run, and what comes next (strategy roadmap)? | After Project 5 |
 | [`docs/design-decisions.md`](docs/design-decisions.md) | What were the options, what did I pick, and what did it cost? | As each decision comes up |
 | [`rejected.md`](rejected.md) | What am I deliberately not solving, and why? | Running |
 | [`docs/data-quality-report.md`](docs/data-quality-report.md) | What shouldn't the business trust yet? | Project 1 |
@@ -168,11 +171,14 @@ breaking-games-sql-architecture/
 │   └── README.md                   # Checksum, contents, and privacy note
 ├── dashboard/
 │   └── dashboard.html              # Project 5: the Holiday Game Plan dashboard
-├── beyond-the-externship/          # SQLite vs MongoDB architecture comparison
+├── beyond-the-externship/
+│   ├── WHITE_PAPER.md              # SQLite vs MongoDB: a hybrid architecture
+│   └── compare.py                  # Same questions in SQL and MongoDB, results checked
 ├── presentation/
 │   └── Lashawn-Fofung-BG-SQL-Final-Presentation.pptx  # Final 6-slide deck with speaker notes
 ├── screenshots/
 │   └── dashboard-charts.png        # Dashboard charts screenshot
+├── CASE_STUDY.md                   # Product case study and strategy roadmap
 ├── PRD.md                          # The living project proposal
 ├── WALKTHROUGH.md                  # Project-by-project story
 ├── rejected.md                     # Out of scope, with reasons
@@ -208,11 +214,12 @@ breaking-games-sql-architecture/
 - [x] Project 4: Cart abandonment
 - [x] Project 5: Holiday dashboard
 - [x] Final presentation: Holiday Game Plan (submitted, not published here), dashboard and deck
-- [ ] Beyond the Externship: SQLite vs MongoDB architecture comparison
+- [x] Beyond the Externship: SQLite vs MongoDB architecture comparison
+- [x] Case study with strategy roadmap
 
 ## Beyond the Externship
 
-A planned extension comparing the relational design built here with a document model in MongoDB: how the same order and marketing data would be shaped, queried, and scaled differently, and when each approach fits. See [`beyond-the-externship/`](beyond-the-externship/README.md).
+A white paper comparing the relational design built here with a document model in MongoDB: how the same order and marketing data would be shaped, queried, and scaled, and when each fits. It recommends a hybrid (raw API data lands in MongoDB, analysis stays relational) and includes code that answers the same questions in SQL and MongoDB with matching results. See [`beyond-the-externship/WHITE_PAPER.md`](beyond-the-externship/WHITE_PAPER.md).
 
 ## Author
 
