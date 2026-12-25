@@ -17,7 +17,7 @@ Where the work stands and what's next. Rewritten at the end of every work sessio
 
 ## Still To Do
 
-1. **Upload the final deliverables:** the Holiday Game Plan (PDF), the final presentation deck, and a dashboard screenshot (for [`../screenshots/`](../screenshots/)). Then tick "Final presentation" in the README's Progress list.
+1. ~~Upload the final deliverables~~ Done 2026-12-25: the deck is in [`../presentation/`](../presentation/) and the dashboard screenshot in [`../screenshots/`](../screenshots/). The Holiday Game Plan was submitted to the externship and is kept out of the repo.
 2. **Final review feedback:** record the mentor's response against the PRD's last success metric.
 3. **Beyond the Externship:** the SQLite vs MongoDB comparison in [`../beyond-the-externship/`](../beyond-the-externship/README.md).
 

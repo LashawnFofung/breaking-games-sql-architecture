@@ -39,7 +39,7 @@ Column definitions are in [`../docs/data-dictionary.md`](../docs/data-dictionary
 
 ## Privacy
 
-The database contains no real customer data. Confirmed on Nov 11, 2026 that it can be used in a portfolio and published on GitHub (D-13).
+The database contains no real customer data. Customers appear only as placeholders ("Customer 001", `customer_001@example.com`), and every analysis, the dashboard and the presentation report aggregate figures only. Confirmed on Nov 11, 2026 that it can be used in a portfolio and published on GitHub (D-13).
 
 - Customer names are placeholders ("Customer 001").
 - Emails are placeholders (`customer_001@example.com`).

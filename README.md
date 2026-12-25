@@ -40,7 +40,9 @@ Claude drafts and cross-checks the SQL. I decide what question to answer, what t
 
 ## Data Sources
 
-All data comes from Shopify and Meta Ads Manager and is anonymized (customer names and emails are placeholders). Wholesale and Kickstarter sales are out of scope.
+> **No real customer data was used.** The dataset was provided by the externship with every customer anonymized: names and emails are placeholders such as "Customer 001" and `customer_001@example.com`, and nothing in it identifies a real Breaking Games customer. All findings, the dashboard and the presentation use aggregate figures only.
+
+All data comes from Shopify and Meta Ads Manager. Wholesale and Kickstarter sales are out of scope.
 
 The original database is included, unchanged, in [`data/`](data/README.md), with a checksum and a privacy note, so every query can be re-run from the same starting point (D-13).
 
@@ -103,6 +105,19 @@ The externship has five projects. Each one adds a section to the **Holiday Game 
 
 For Q4, print the Dwellings of Eldervale family together and move the $24,654.45 that went to failed Meta campaigns into high-intent, measurable channels (a BoardGameGeek push, a tagged Google Search test and the Warm Catalog restart), while testing a base-game-plus-mini bundle to lift the $44.11 average order. The evidence, trade-off and 30-day check are in [`PRD.md`](PRD.md#recommendation); the one-page view is [`dashboard/dashboard.html`](dashboard/dashboard.html).
 
+![Dashboard charts: revenue distribution (top 5 products 48.8%) and traffic by channel](screenshots/dashboard-charts.png)
+
+## Final Deliverables
+
+| Deliverable | Where |
+|---|---|
+| Holiday dashboard | [`dashboard/dashboard.html`](dashboard/dashboard.html): download it and open it in a browser (the charts load from a CDN, so it needs an internet connection) |
+| Final presentation (6 slides, with speaker notes) | [`presentation/Lashawn-Fofung-BG-SQL-Final-Presentation.pptx`](presentation/Lashawn-Fofung-BG-SQL-Final-Presentation.pptx) |
+| Dashboard screenshot | [`screenshots/dashboard-charts.png`](screenshots/dashboard-charts.png) |
+| The Holiday Game Plan | Submitted to the externship; not published here |
+
+None of these deliverables contain customer data: they show totals, rates and product-level figures only.
+
 ## Product Judgment Artifacts
 
 Alongside the database, each project produces a short written record of the decisions behind it.
@@ -154,7 +169,10 @@ breaking-games-sql-architecture/
 ├── dashboard/
 │   └── dashboard.html              # Project 5: the Holiday Game Plan dashboard
 ├── beyond-the-externship/          # SQLite vs MongoDB architecture comparison
+├── presentation/
+│   └── Lashawn-Fofung-BG-SQL-Final-Presentation.pptx  # Final 6-slide deck with speaker notes
 ├── screenshots/
+│   └── dashboard-charts.png        # Dashboard charts screenshot
 ├── PRD.md                          # The living project proposal
 ├── WALKTHROUGH.md                  # Project-by-project story
 ├── rejected.md                     # Out of scope, with reasons
@@ -189,7 +207,7 @@ breaking-games-sql-architecture/
 - [x] Project 3: Following the money
 - [x] Project 4: Cart abandonment
 - [x] Project 5: Holiday dashboard
-- [ ] Final presentation: Holiday Game Plan, dashboard and deck
+- [x] Final presentation: Holiday Game Plan (submitted, not published here), dashboard and deck
 - [ ] Beyond the Externship: SQLite vs MongoDB architecture comparison
 
 ## Beyond the Externship
@@ -209,4 +227,4 @@ The documentation approach (one living proposal, a decision log with reopen trig
 
 ---
 
-*Completed for educational purposes as part of an externship. Customer data is anonymized and does not identify real Breaking Games customers.*
+*Completed for educational purposes as part of an externship. No real customer data was used: the dataset is anonymized and does not identify real Breaking Games customers.*
