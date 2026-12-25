@@ -25,6 +25,7 @@ Project numbers follow the externship's five projects: 1 Raw data · 2 Designing
 | D-13 | Publishing the original database | All | Decided | 2026-11-11 |
 | D-14 | Matching products to web pages (slugs) | 2, 3 | Decided | 2026-12-12 |
 | D-15 | Summary table design (`fact_product_performance`) | 2 | Decided | 2026-12-12 |
+| D-16 | Dashboard reporting layer and the ★ KPI | 5 | Decided | 2026-12-23 |
 
 ---
 
@@ -184,6 +185,19 @@ Project numbers follow the externship's five projects: 1 Raw data · 2 Designing
 - **Reversible?** Yes, Part F of [`../sql/02_designing_your_first_database.sql`](../sql/02_designing_your_first_database.sql) rebuilds it.
 - **Reopen if:** a new question needs a column it doesn't hold, or `facebook_pageviews` should include Instagram (the Project 3 channel view counts both as Paid Social).
 - **Check:** 116 rows; Dwellings of Eldervale 2nd Edition: Standard shows 133,771 pageviews, 87,087 from Facebook, and 215 checkout sessions.
+
+
+### D-16 · Dashboard Reporting Layer and the ★ KPI
+
+- **Context:** The dashboard should read finished numbers, not recompute joins on every load. The course asks for a denormalized layer of three objects and five KPIs, at least one of them the analyst's own.
+- **Options:** (a) the dashboard runs the analysis queries itself (b) one wide table per element, all tables (c) wide `dashboard_metrics` and `dashboard_leaderboard` as tables, `dashboard_channels` as a view
+- **Pick:** (c). `dashboard_metrics` is one row with five columns, one per card, frozen so the numbers can't shift mid-presentation and can carry an "as of" date. `dashboard_leaderboard` is a fixed top 10 with AOV (revenue per unit) calculated once. `dashboard_channels` is a view because it's a small summary that should always match the referral data, the same reasoning as `clean_checkouts`.
+- **The five KPIs:** total revenue ($159,612.11), units sold (6,560), Meta spend ($98,542.56), real abandonment (26.4%), and ★ Meta cost per checkout session ($178.20). The ★ replaces the default top-product share (17.7%), because the leaderboard and the revenue doughnut already show concentration, while spend alone can't show whether Meta worked.
+- **Spam filter:** `dashboard_channels` excludes the "Excluded (Spam, Bots & Internal)" channel. Without it, the course's `LIMIT 6` would chart 4,793 spam and bot pageviews as one of the six traffic sources.
+- **Trade-off:** the tables are snapshots: they go stale when the data changes, and the same numbers now live in two places. The dashboard shows its "as of" date, and the refresh is a re-run of [`../sql/05_holiday_dashboard.sql`](../sql/05_holiday_dashboard.sql) plus copying the numbers into `dashboard.html` by hand.
+- **Reversible?** Yes: every object is dropped and rebuilt by that file.
+- **Reopen if:** the dashboard moves to a live connection (then all three could be views), or a KPI is swapped.
+- **Check:** `SELECT *` on each object returns one row of five numbers, 10 products and 6 channels, with no JOIN or calculation left for the page.
 
 ---
 

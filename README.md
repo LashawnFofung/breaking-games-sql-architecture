@@ -78,11 +78,11 @@ The externship has five projects. Each one adds a section to the **Holiday Game 
 | 2 | Designing your first database | 2.1 Schema · 2.2 dim_product design · 2.3 Connect the journey · 2.4 Top 25 leaderboard · 2.5 Reorder recommendation | How to key products when no IDs are shared, and whether "top seller" means revenue or units | ✅ Complete |
 | 3 | Following the money | 3.1 Channel breakdown · 3.2 Meta campaign ROI · 3.3 Q4 ad allocation | How to sort 470 referrers into channels, and how far ROI can be claimed without attribution | ✅ Complete |
 | 4 | Cart abandonment | 4.1 Where carts get abandoned · 4.2 Bot rules · 4.3 Naive vs adjusted abandonment rate | Where to draw the bot line, written before counting, and what period the rate covers | ✅ Complete |
-| 5 | Holiday dashboard | 5.1 Five KPIs · 5.2 Key findings · 5.3 Dashboard · 5.4 Speaker notes · 5.5 What I'd need next | Which few tiles earn a place, each tied to a decision | Up next |
+| 5 | Holiday dashboard | 5.1 Five KPIs · 5.2 Key findings · 5.3 Dashboard · 5.4 Speaker notes · 5.5 What I'd need next | Which few tiles earn a place, each tied to a decision | ✅ Complete |
 
 > **A note on Projects 3 and 4:** the data has no customer or order link to a campaign, and the sales, orders, and ad tables cover different periods. Spend-to-traffic figures, ROI, and the abandonment rate are built at the channel level, with the time assumption stated next to every figure. See [`rejected.md`](rejected.md) and decisions D-06 and D-07.
 
-## Findings So Far
+## Findings
 
 | Project | Finding | Evidence |
 |---|---|---|
@@ -96,6 +96,12 @@ The externship has five projects. Each one adds a section to the **Holiday Game 
 | 4 | Matching the time window does most of the work (92.3% → 29.8%); removing bot carts takes it to 26.4%, and the result holds when the bot threshold changes | Part D |
 | 4 | One email opened six identical carts in 63 seconds at 5:27 AM; 29 more carts hold 6 to 12 copies of one item. The two rules remove 35 of 1,197 carts ($4,241.15) | Part C |
 | 4 | Only 19 shoppers ever came back for a second cart, so a win-back email campaign has a small pool to target | Part C, segments |
+| 5 | The dashboard's five numbers: $159,612.11 revenue · 6,560 units · $98,542.56 Meta spend · 26.4% real abandonment · ★ $178.20 Meta cost per checkout session | D-16; [`sql/05_holiday_dashboard.sql`](sql/05_holiday_dashboard.sql); [`dashboard/dashboard.html`](dashboard/dashboard.html) |
+| 5 | Dwellings drives 47.6% of revenue, and 3 of the 4 August orders with the base game also bought a mercenary mini, so a base-game-plus-mini bundle is the first test to run | Part D |
+
+## Recommendation
+
+For Q4, print the Dwellings of Eldervale family together and move the $24,654.45 that went to failed Meta campaigns into high-intent, measurable channels (a BoardGameGeek push, a tagged Google Search test and the Warm Catalog restart), while testing a base-game-plus-mini bundle to lift the $44.11 average order. The evidence, trade-off and 30-day check are in [`PRD.md`](PRD.md#recommendation); the one-page view is [`dashboard/dashboard.html`](dashboard/dashboard.html).
 
 ## Product Judgment Artifacts
 
@@ -140,12 +146,13 @@ breaking-games-sql-architecture/
 │   ├── 01_exploration.sql                   # Project 1: first queries and row checks
 │   ├── 02_designing_your_first_database.sql # Project 2: dim_product, slugs, journey, leaderboard, summary table, reorder
 │   ├── 03_following_the_money.sql           # Project 3: dim_referrer, channel breakdown, campaign ROI, Q4 money math
-│   └── 04_cart_abandonment.sql              # Project 4: product, time and geography patterns, bot rules, clean_checkouts view, real rate
+│   ├── 04_cart_abandonment.sql              # Project 4: product, time and geography patterns, bot rules, clean_checkouts view, real rate
+│   └── 05_holiday_dashboard.sql             # Project 5: dashboard_metrics, dashboard_leaderboard, dashboard_channels
 ├── data/
 │   ├── breaking_games.db           # Original database, unchanged (D-13)
 │   └── README.md                   # Checksum, contents, and privacy note
 ├── dashboard/
-│   └── dashboard.html              # Project 5 (planned)
+│   └── dashboard.html              # Project 5: the Holiday Game Plan dashboard
 ├── beyond-the-externship/          # SQLite vs MongoDB architecture comparison
 ├── screenshots/
 ├── PRD.md                          # The living project proposal
@@ -173,7 +180,7 @@ breaking-games-sql-architecture/
    SELECT COUNT(*) FROM meta_campaigns;     -- 42
    SELECT COUNT(*) FROM meta_ad_sets;       -- 102
    ```
-5. Run the scripts in `sql/` in order, on the working copy. Project 2's script adds `dim_product`, a `product_id` column on `shopify_sales` and `fact_product_performance`; Project 3's adds `dim_referrer`; Project 4's adds the `clean_checkouts` view. In DB Browser, click **Write Changes** after each script, or the new tables are lost when you close it.
+5. Run the scripts in `sql/` in order, on the working copy. Project 2's script adds `dim_product`, a `product_id` column on `shopify_sales` and `fact_product_performance`; Project 3's adds `dim_referrer`; Project 4's adds the `clean_checkouts` view; Project 5's adds the three `dashboard_*` objects. In DB Browser, click **Write Changes** after each script, or the new tables are lost when you close it.
 
 ## Progress
 
@@ -181,7 +188,7 @@ breaking-games-sql-architecture/
 - [x] Project 2: Designing your first database
 - [x] Project 3: Following the money
 - [x] Project 4: Cart abandonment
-- [ ] Project 5: Holiday dashboard
+- [x] Project 5: Holiday dashboard
 - [ ] Final presentation: Holiday Game Plan, dashboard and deck
 - [ ] Beyond the Externship: SQLite vs MongoDB architecture comparison
 

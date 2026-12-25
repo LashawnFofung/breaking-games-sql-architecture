@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breaking Games: Holiday Game Plan</title>
+
+<!-- STUDENT: Replace these once you have your own analysis. The placeholders below
+     render so you can see the layout before you customize anything. -->
+
+<!-- The prefilled numbers are example values from an earlier dataset. Replace them with your own. -->
+
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: #f8f5ef; color: #1a1610; }
+  .kpi-card { background: white; border: 1px solid #e8e0d2; border-radius: 10px;
+              padding: 1.5rem; }
+  .kpi-value { font-size: 2.25rem; font-weight: 700; color: #c97b2a; }
+  .kpi-label { font-size: 0.85rem; color: #6b6258; text-transform: uppercase;
+               letter-spacing: 0.05em; margin-top: 0.25rem; }
+  .chart-card { background: white; border: 1px solid #e8e0d2; border-radius: 10px;
+                padding: 1.5rem; }
+  /* Fixed-height box so Chart.js has a stable container to fill.
+     Without it, responsive charts resize their parent, which resizes the
+     chart again, and the page grows forever. */
+  .chart-box { position: relative; height: 320px; }
+  table.leaderboard { width: 100%; border-collapse: collapse; }
+  table.leaderboard th { text-align: left; padding: 0.75rem; background: #f0ebe0;
+                         font-size: 0.85rem; text-transform: uppercase;
+                         letter-spacing: 0.05em; color: #6b6258; }
+  table.leaderboard td { padding: 0.75rem; border-top: 1px solid #f0ebe0; }
+  .findings { background: #fef8ec; border-left: 4px solid #c97b2a; padding: 1.5rem;
+              border-radius: 0 8px 8px 0; }
+</style>
+</head>
+<body class="px-6 py-10 max-w-7xl mx-auto">
+
+<!-- ============================================================
+     HEADER. STUDENT: put your name + date here
+     ============================================================ -->
+<header class="mb-10">
+  <h1 class="text-4xl font-bold">Breaking Games: Holiday Game Plan</h1>
+  <p class="text-gray-600 mt-2">
+    Prepared by: <strong>Lashawn Fofung</strong>
+    &nbsp;|&nbsp;
+    Date: <strong>December 24, 2026</strong>
+  </p>
+  <p class="text-gray-500 text-sm mt-1">
+    Numbers current as of December 23, 2026 (built from dashboard_metrics, dashboard_leaderboard and dashboard_channels in breaking_games.db). Abandonment covers August 2026, the one month orders and checkouts share.
+  </p>
+</header>
+
+<!-- ============================================================
+     KPI CARDS: Five numbers the team needs to see
+     STUDENT: Replace the values with your real numbers from dashboard_metrics.
+     ============================================================ -->
+<section class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-10">
+
+  <div class="kpi-card">
+    <!-- KPI 1: Total Revenue -->
+    <div class="kpi-value">$<!-- STUDENT: total_revenue -->159,612</div>
+    <div class="kpi-label">Total Revenue (all products, period not dated)</div>
+  </div>
+
+  <div class="kpi-card">
+    <!-- KPI 2: Units Sold -->
+    <div class="kpi-value"><!-- STUDENT: total_units -->6,560</div>
+    <div class="kpi-label">Units Sold</div>
+  </div>
+
+  <div class="kpi-card">
+    <!-- KPI 3: Meta Spend -->
+    <div class="kpi-value">$<!-- STUDENT: meta_spend -->98,543</div>
+    <div class="kpi-label">Meta Ad Spend (Jan 2025 – Sep 2026)</div>
+  </div>
+
+  <div class="kpi-card">
+    <!-- KPI 4: Adjusted Cart Abandonment Rate (clean carts vs orders from the same month,
+         the matched month your orders table covers; the naive mismatched-window math says 90%+) -->
+    <div class="kpi-value"><!-- STUDENT: abandonment_rate -->26.4%</div>
+    <div class="kpi-label">Cart Abandonment (Adjusted, Aug 2026; naive 92.3%)</div>
+  </div>
+
+  <div class="kpi-card">
+    <!-- KPI 5 (custom ★): Meta cost per checkout session, from dashboard_metrics.meta_cost_per_checkout -->
+    <div class="kpi-value">$<!-- STUDENT: meta_cost_per_checkout -->178.20</div>
+    <div class="kpi-label">★ Meta Cost per Checkout Session</div>
+  </div>
+
+</section>
+
+<!-- ============================================================
+     PRODUCT LEADERBOARD
+     STUDENT: Paste your top 10 products query results into the <tbody>.
+     ============================================================ -->
+<section class="bg-white rounded-lg border border-gray-200 p-6 mb-10">
+  <!-- STUDENT: If you built dashboard_leaderboard with LIMIT 5, change this heading to "Top 5"
+       and delete the extra rows below -->
+  <h2 class="text-xl font-bold mb-4">Top 10 Products by Revenue</h2>
+  <table class="leaderboard">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th>Revenue</th>
+        <th>Units</th>
+        <th>AOV</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- From dashboard_leaderboard (AOV = revenue per unit) -->
+      <tr><td>1</td><td>Dwellings of Eldervale - LEGENDARY Upgrade Kit</td><td>$28,190.64</td><td>396</td><td>$71.19</td></tr>
+      <tr><td>2</td><td>Dwellings of Eldervale 2nd Edition: Standard</td><td>$24,342.13</td><td>237</td><td>$102.71</td></tr>
+      <tr><td>3</td><td>We&#x27;re Doomed!</td><td>$13,371.28</td><td>370</td><td>$36.14</td></tr>
+      <tr><td>4</td><td>Dwellings of Eldervale - Wooden Upgrade Treasure and Trove Tokens</td><td>$5,997.50</td><td>296</td><td>$20.26</td></tr>
+      <tr><td>5</td><td>Expancity | Family Strategy City Building Game | 2-4 Players</td><td>$5,983.09</td><td>104</td><td>$57.53</td></tr>
+      <tr><td>6</td><td>Dwellings of Eldervale - DELUXE Upgrade Kit</td><td>$5,529.72</td><td>98</td><td>$56.43</td></tr>
+      <tr><td>7</td><td>MIXTAPE</td><td>$5,284.12</td><td>254</td><td>$20.80</td></tr>
+      <tr><td>8</td><td>Klask (First Edition)</td><td>$4,939.05</td><td>95</td><td>$51.99</td></tr>
+      <tr><td>9</td><td>Dwellings of Eldervale - Minotaur Mercenary Mini Expansion</td><td>$3,274.07</td><td>323</td><td>$10.14</td></tr>
+      <tr><td>10</td><td>Dwellings of Eldervale - Shapeshifter Mercenary Mini Expansion</td><td>$3,139.39</td><td>310</td><td>$10.13</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     CHARTS: Two side-by-side
+     STUDENT: Update the data arrays in the script block at the bottom.
+     ============================================================ -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-10">
+
+  <div class="chart-card">
+    <h2 class="text-xl font-bold mb-4">Revenue Distribution (Top 5 vs Rest)</h2>
+    <p class="text-sm text-gray-500 mb-2">Top 5 products: $77,885 (48.8%) · Rest of catalog: $81,727</p>
+    <div class="chart-box"><canvas id="revenueDistChart"></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <h2 class="text-xl font-bold mb-4">Traffic by Channel</h2>
+    <p class="text-sm text-gray-500 mb-2">Pageviews by channel; spam and bot referrers excluded</p>
+    <div class="chart-box"><canvas id="channelChart"></canvas></div>
+  </div>
+
+</section>
+
+<!-- ============================================================
+     KEY FINDINGS: your narrative
+     STUDENT: Paste your three findings from Game Plan section 5.2, one sentence each.
+     Recommendations go in the next section, not here.
+     ============================================================ -->
+<section class="findings mb-10">
+  <h2 class="text-xl font-bold mb-3">Key Findings</h2>
+  <p class="mb-2">
+    <!-- Finding 1 (Game Plan 5.2 #1) -->
+    Dwellings of Eldervale drives 47.6% of total revenue ($75,983.80), and six of the top 10 products come from this single family.
+  </p>
+  <p class="mb-2">
+    <!-- Finding 2 (Game Plan 5.2 #3) -->
+    Meta costs $178.20 per initiated checkout, roughly 4&times; August's $44.11 AOV, while organic search converts at 0.50%, more than double paid social's 0.22%.
+  </p>
+  <p>
+    <!-- Finding 3 (Game Plan 5.2 #4) -->
+    Five Meta campaigns spent $24,654.45 with zero recorded results or CPAs over $100, money that can fund better-evidenced tests with no new budget.
+  </p>
+</section>
+
+<!-- ============================================================
+     RECOMMENDATIONS
+     STUDENT: 3 concrete recommendations Mike can act on.
+     ============================================================ -->
+<section class="bg-white rounded-lg border border-gray-200 p-6 mb-10">
+  <h2 class="text-xl font-bold mb-4">Recommendations</h2>
+  <ol class="list-decimal pl-6 space-y-2">
+    <li><strong>Reorder:</strong> Print the Dwellings base game and add-ons together.</li>
+    <li><strong>Ad spend:</strong> Move Q4 budget from Meta toward high-intent channels: a BoardGameGeek push and a tracked Google Search test.</li>
+    <li><strong>Spend and order value:</strong> Keep the five failed campaigns off, and test a base-game-plus-mini bundle to lift the average order.</li>
+  </ol>
+</section>
+
+<footer class="text-center text-sm text-gray-500 pt-6 border-t border-gray-200">
+  Built with the Breaking Games SQL &amp; Database Architecture Externship.
+</footer>
+
+<!-- ============================================================
+     CHART.JS DATA. STUDENT: Update the arrays below with your real numbers
+     ============================================================ -->
+<script>
+
+// Revenue distribution chart (pie/doughnut)
+new Chart(document.getElementById('revenueDistChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Top 5 Products', 'Rest of Catalog'],
+    datasets: [{
+      // STUDENT: Replace [top5Revenue, restRevenue] with your real values
+      data: [77884.64, 81727.47],
+      backgroundColor: ['#c97b2a', '#d4c9b8'],
+    }]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom' } },
+    responsive: true,
+    maintainAspectRatio: false,
+  }
+});
+
+// Channel chart (bar)
+new Chart(document.getElementById('channelChart'), {
+  type: 'bar',
+  data: {
+    // STUDENT: Replace with your dashboard_channels rows (channel, pageviews)
+    labels: ['Direct', 'Paid Social (Meta)', 'Organic Search', 'Community & Creators', 'Owned (Email + Game Sites)', 'Other'],
+    datasets: [{
+      label: 'Pageviews',
+      data: [327754, 250618, 219933, 9460, 6545, 2695],
+      backgroundColor: '#2a8a6a',
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true } },
+    responsive: true,
+    maintainAspectRatio: false,
+  }
+});
+
+</script>
+
+</body>
+</html>

@@ -106,6 +106,8 @@ erDiagram
 
 **Added in Project 4:** `clean_checkouts`, a view over `shopify_checkouts` that removes bot carts (D-09). It has the same columns and no keys of its own; the abandonment rate compares it with `shopify_orders` for August 2026 only. Built by [`../../sql/04_cart_abandonment.sql`](../../sql/04_cart_abandonment.sql).
 
+**Added in Project 5:** the reporting layer the dashboard reads: `dashboard_metrics` and `dashboard_leaderboard` (tables) and `dashboard_channels` (a view over `referrals` and `dim_referrer`). They hold finished numbers, so the page needs no joins (D-16). Built by [`../../sql/05_holiday_dashboard.sql`](../../sql/05_holiday_dashboard.sql).
+
 **Still to build:** a title map that links `shopify_orders` and `shopify_checkouts` lines to `dim_product` (D-03), deferred because Project 4 didn't need it. `lineitem_sku` in checkouts already groups 38 name variants and may help.
 
 **Grain:** `dim_product` and `fact_product_performance` have one row per product; `dim_referrer` has one row per referrer; `referrals` has one row per referrer and landing page.

@@ -1,6 +1,6 @@
 # PRD — Breaking Games Q4 Decision Database
 
-**Owner:** Lashawn Fofung · **Version:** 0.5 · **Status:** Draft, Projects 1–4 complete · **Last rewritten:** 2026-12-22
+**Owner:** Lashawn Fofung · **Version:** 1.0 · **Status:** Final, all five projects complete · **Last rewritten:** 2026-12-25
 
 > This is the one living proposal for the project. When something changes, I rewrite the affected section, add one line to [Version History](#version-history), and log the reasoning in [`docs/design-decisions.md`](docs/design-decisions.md). I don't append updates to the sections themselves.
 
@@ -47,10 +47,10 @@ Candidate questions are scored on **business impact** (does the answer change a 
 | Metric | Baseline | Target | How I'll check |
 |---|---|---|---|
 | Time to answer Mike's five Monday questions | About 2 hours a week (Jess, spreadsheets) | Under 1 minute | ✅ Met in Project 1: five queries in `sql/01_exploration.sql` |
-| Dashboard tiles that name the decision they inform and an action threshold | 0 | 100% | Review against [`docs/dashboard-decision-spec.md`](docs/dashboard-decision-spec.md) |
+| Dashboard tiles that name the decision they inform and an action threshold | 0 | 100% | Partly met in Project 5: all five cards name the decision they inform (Holiday Game Plan 5.1); three have a proposed action threshold, and revenue and units are baselines ([`docs/dashboard-decision-spec.md`](docs/dashboard-decision-spec.md)) |
 | Products that join across tables | Sales: 0 of 116 linked. Web pages: 45 of 116 match with the course formula | Sales 100%; pages as high as the data allows | Sales: ✅ 116 of 116 linked by `product_id` (D-03). Pages: 83 of 116 (D-14); six pairs await confirmation. Orders and checkouts: title map deferred until needed (D-03) |
 | Metrics with a formula and a stated period | Not yet built | 100% | No blank "Period" cell in [`docs/metric-definitions.md`](docs/metric-definitions.md) |
-| A stakeholder can make the decision from the dashboard alone | Untested | Mentor confirms at the final review | Final presentation feedback |
+| A stakeholder can make the decision from the dashboard alone | Untested | Mentor confirms at the final review | Final presentation feedback (pending) |
 
 **30-day check (if this were live):** compare the top-10 print-priority list with actual November sell-through. If more than three of the ten underperform, reopen D-05, the "top seller" definition.
 
@@ -61,11 +61,12 @@ Candidate questions are scored on **business impact** (does the answer change a 
    - `fact_product_performance`: one row per product with sales, traffic, Facebook traffic and checkout sessions (D-15)
    - `dim_referrer`: 470 referrers grouped into eight channels (D-08)
    - `clean_checkouts`: a view that removes 35 bot carts from every abandonment query (D-09)
+   - Reporting layer: `dashboard_metrics` and `dashboard_leaderboard` (tables) and `dashboard_channels` (view), the only objects the dashboard reads (D-16)
 
    Deferred: a title map for orders and checkouts, not needed so far (D-03). The before-and-after diagrams are in [`docs/erd/`](docs/erd/README.md).
 2. **Documented queries,** one file per project in `sql/`, each opening with the question it answers and the period it covers. They run against the original database in [`data/`](data/README.md), which is published unchanged so every result can be reproduced (D-13).
-3. **An HTML dashboard** with few tiles, each tied to a decision and a threshold, plus a "What this doesn't show" note.
-4. **A one-page recommendation** for leadership: three findings, one recommendation, one risk.
+3. **An HTML dashboard** ✅ [`dashboard/dashboard.html`](dashboard/dashboard.html): five KPI cards (one custom ★), a top-10 leaderboard, two charts, three findings and three recommendations, labelled with its periods and "as of" date.
+4. **A recommendation for leadership** ✅ written below, and presented in the Holiday Game Plan and a six-slide deck.
 
 ## Key Assumptions
 
@@ -111,7 +112,20 @@ Candidate questions are scored on **business impact** (does the answer change a 
 
 ## Recommendation
 
-*Written after Project 5: the recommendation in one sentence, the evidence behind it, the trade-off, and how to check it in 30 days.*
+**In one sentence:** For Q4, print the Dwellings of Eldervale family together and move the $24,654.45 that went to failed Meta campaigns into high-intent, measurable channels, while testing a base-game-plus-mini bundle to lift the average order.
+
+**The evidence:**
+- Dwellings drives 47.6% of revenue ($75,983.80), and six of the top 10 products belong to it (Project 2).
+- Meta costs $178.20 per checkout session started, about 4× August's $44.11 average order; organic search converts at 0.50% against paid social's 0.22% (Project 3).
+- Five campaigns spent $24,654.45 with no results recorded or more than $100 per purchase; all five are already inactive (Project 3).
+- Cart abandonment is 26.4% for August 2026, not 92.3%, so checkout doesn't need an emergency fix (Project 4).
+- In August, 3 of the 4 orders with the base game also had a mercenary mini, and those orders averaged $163.57 against $38.68 (Project 5).
+
+**The plan:** keep Advantage Plus MoF Dynamic ($59.84 per purchase, the cheapest); restart Warm Catalog ($12,000); fund a BoardGameGeek community push ($6,000) and a Google Search test on Dwellings and brand terms ($6,654.45), with UTM tags on every new link.
+
+**The trade-off:** leaning into one franchise concentrates risk, and pulling back on Meta may lose awareness the data can't count. The plan keeps the best Meta campaign running and prints the rest of the top 15 lightly rather than cutting it.
+
+**The 30-day check:** compare November sell-through for the top 10 with the print plan (reopen D-05 if more than three underperform); compare cost per checkout for the Google Search and BoardGameGeek tests against Meta's $178.20, now measurable through UTM tags; and track the bundle's average order against $44.11. The bundle evidence rests on 4 orders, so it stays a test until the 30-day numbers are in.
 
 ## Version History
 
@@ -119,6 +133,7 @@ Versions stay at 0.x while drafting and reach 1.0 with the final recommendation.
 
 | Version | Date | What changed | Why |
 |---|---|---|---|
+| 1.0 | 2026-12-25 | All five projects complete: Recommendation written; dashboard and reporting layer added to Proposed Solution; success metrics updated | Holiday Game Plan sections 5.1–5.5 (D-16) |
 | 0.5 | 2026-12-22 | Project 4 complete: priority 3 answered; `clean_checkouts` added to Proposed Solution; three assumptions and one risk added, bot risk lowered | Holiday Game Plan sections 4.1–4.3 (D-09) |
 | 0.4 | 2026-12-12 | Realigned to the externship's five projects. Projects 2 and 3 complete: priorities 1 and 2 answered; product-join metric updated; built tables listed in Proposed Solution; four assumptions added and one updated; three open questions added; blank-referrer question resolved; two risks added | Holiday Game Plan sections 2.1–3.3 (D-03, D-05, D-08, D-14, D-15) |
 | 0.3 | 2026-11-14 | Project 1 complete: first success metric met; Key Assumptions restated on net sales with two new findings; two risks added | Evidence from the five instant answers and cleaning lab (D-01, D-02, D-05) |

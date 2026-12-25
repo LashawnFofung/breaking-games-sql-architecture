@@ -47,13 +47,17 @@ What each project taught me, and the rule it adds. A lesson only counts once it 
 
 ## Project 5 — Holiday Dashboard
 
-- **What went well:**
-- **What went wrong:**
-- **Rule it adds:**
-- **Do differently next time:**
+- **What went well:** The dashboard came together on one page and told a story instead of just showing numbers: the honest 26.4% next to the 92.3% everyone first believed, and my own ★ KPI, Meta cost per checkout at $178.20, which connected four projects to one Q4 decision.
+- **What went wrong:** My first findings overclaimed. I called the best Meta campaign "profitable" though it costs more per purchase than the average order, and described "virtually no repeat customers" when the data only shows repeat carts.
+- **Rule it adds:** Before a sentence goes on the page, ask "what would Shari push back on?" and check the claim against the database; dashboards read only from the `dashboard_*` objects and show an "as of" date (added to `CLAUDE.md` 2026-12-25).
+- **Do differently next time:** Draft the findings straight from the queries, with each number's limit beside it, instead of writing the story first and checking it afterwards.
+
+**Skill I leveled up on:** deciding what to leave out. After four projects I had dozens of findings; cutting them to five numbers and three sentences, each tied to a decision, was harder than any query. On the technical side, I can now explain when a reporting table should be a frozen snapshot and when it should be a live view.
+
+**Hardest part:** making every claim defensible, and pushing through by checking each sentence against the data.
 
 ## Final Retro
 
-- **What I'd change:**
-- **What I'd build with two more weeks:**
-- **The decision I'd revisit first, and what would trigger it:**
+- **What I'd change:** Ask the mentor the data-period questions in week one. Not knowing what period `shopify_sales` and `referrals` cover limited every revenue and channel claim to the end.
+- **What I'd build with two more weeks:** UTM-based attribution linking orders to campaigns, so spend and sales meet at the campaign level instead of the channel level; and the order and checkout title map, so product-level abandonment is exact.
+- **The decision I'd revisit first, and what would trigger it:** D-07 (channel-level attribution), as soon as orders carry UTM tags. Then the $178.20 per checkout becomes a true cost per purchase, and the Q4 budget split can be checked campaign by campaign.

@@ -76,8 +76,18 @@ Project by project: what I had, what I asked first, what I decided, and what cha
 
 ## Project 5 — Holiday Dashboard
 
-**Asked first:** Which few decisions does leadership need to make this week?
+**Status:** Complete (2026-12-25) · Holiday Game Plan sections 5.1–5.5
 
-**Built:** the tiles in [`docs/dashboard-decision-spec.md`](docs/dashboard-decision-spec.md)
+**Had:** four projects of findings, and a founder who will give the page 90 seconds.
 
-**Recommendation:** (also written into [`PRD.md`](PRD.md))
+**Asked first:** Which few numbers would change what Shari and Mike do next? Everything else stays in the Holiday Game Plan.
+
+**Did:** chose five KPIs, including one of my own; built the reporting layer (`dashboard_metrics`, `dashboard_leaderboard`, `dashboard_channels`); filled in the dashboard template; wrote five findings and three recommendations; built a six-slide deck with speaker notes. The SQL is in [`sql/05_holiday_dashboard.sql`](sql/05_holiday_dashboard.sql) and the page is [`dashboard/dashboard.html`](dashboard/dashboard.html).
+
+**Decided:** D-16 (reporting layer: two tables and a view, and the ★ KPI). See [`docs/design-decisions.md`](docs/design-decisions.md).
+
+**What changed my mind:** my first draft of the findings called the best Meta campaign "profitable", but at $59.84 per purchase it costs more than the $44.11 average order; and it said Breaking Games had "virtually no repeat customers" when the data only shows repeat carts. Checking each sentence against the database made them claims I can defend.
+
+**The five numbers:** $159,612.11 revenue · 6,560 units · $98,542.56 Meta spend · 26.4% real abandonment · ★ $178.20 Meta cost per checkout session.
+
+**Recommendation:** print the Dwellings family together, move the $24,654.45 from failed Meta campaigns into a BoardGameGeek push, a tracked Google Search test and the Warm Catalog restart, and test a base-game-plus-mini bundle. The full version, with its trade-off and 30-day check, is in [`PRD.md`](PRD.md).

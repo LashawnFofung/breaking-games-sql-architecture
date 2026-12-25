@@ -137,6 +137,16 @@ One row per referrer: 470 rows, with blank referrers stored as `direct`.
 | Any line with `lineitem_quantity > 5` (the whole cart goes) | 29 carts |
 | Every cart from an email that started more than 5 carts | 6 carts (one email) |
 
+### Dashboard reporting layer (Project 5, D-16)
+
+The only objects `dashboard/dashboard.html` reads. Built by `sql/05_holiday_dashboard.sql`.
+
+| Object | Type | Grain | Columns |
+|---|---|---|---|
+| `dashboard_metrics` | Table | One row | `total_revenue`, `total_units`, `total_meta_spend`, `real_abandonment_pct`, `meta_cost_per_checkout` (★) |
+| `dashboard_leaderboard` | Table | Top 10 products by revenue | `product_title`, `total_sales`, `net_items_sold`, `aov` (revenue per unit) |
+| `dashboard_channels` | View | Top 6 channels by pageviews, spam excluded | `channel`, `pageviews` |
+
 ### Still Planned
 
 | Table | Purpose | Decision |
